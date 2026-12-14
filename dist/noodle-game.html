@@ -174,6 +174,84 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .res-best { color: var(--choco-soft); }
 .res-best b { font-family: var(--font-title); font-weight: 400; color: var(--choco); font-size: 17px; margin-left: 4px; }
 
+/* ---------- 닉네임 설정 ---------- */
+#nk-back.hidden { visibility: hidden; }
+.nk-head { text-align: center; margin-top: 1.5vh; margin-top: 1.5dvh; flex: none; }
+.nk-title { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: clamp(30px, 8.6vw, 36px); letter-spacing: -0.3px; line-height: 1.15; }
+.nk-sub { margin: 10px 0 0; font-size: 17px; color: var(--choco-soft); }
+.nk-art { flex: 1 1 auto; min-height: 90px; }
+.nk-form { flex: none; margin: 0 0 6px; }
+.nk-input {
+  display: block; width: 100%; height: 58px; padding: 0 20px; border: 0; outline: none;
+  border-radius: 20px; background: var(--ivory); color: var(--choco);
+  font-family: var(--font-title); font-size: 20px; text-align: center;
+  box-shadow: 0 3px 10px rgba(110, 63, 37, .08), inset 0 0 0 1.5px var(--line);
+  transition: box-shadow .18s ease;
+  -webkit-user-select: text; user-select: text; touch-action: manipulation;
+  -webkit-appearance: none; appearance: none;
+}
+.nk-input::placeholder { color: #BFA58C; font-family: var(--font-body); font-size: 17px; }
+.nk-input:focus { box-shadow: 0 4px 14px rgba(240, 138, 36, .18), inset 0 0 0 2.5px var(--orange); }
+.nk-input.bad { box-shadow: inset 0 0 0 2.5px #EE9A45; }
+.nk-hint { margin: 10px 0 0; text-align: center; font-size: 14.5px; color: var(--choco-soft); min-height: 20px; }
+.nk-hint.warn { color: var(--orange); font-family: var(--font-title); font-size: 15.5px; }
+.nk-note { flex: none; margin: 4px 4px 14px; text-align: center; font-size: 12.5px; line-height: 1.5; color: var(--choco-soft); opacity: .85; }
+.nk-note b { font-weight: 400; color: var(--choco); }
+.btn:disabled { background: #CDB8A4; box-shadow: none; color: #FBF3E8; cursor: default; transform: none; }
+
+/* ---------- 전체 랭킹 ---------- */
+.rk-tabs {
+  flex: none; display: flex; gap: 8px; overflow-x: auto; touch-action: pan-x; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; padding: 2px 2px 12px; margin: 0 -22px; padding-left: 22px; padding-right: 22px;
+}
+.rk-tabs::-webkit-scrollbar { display: none; }
+.rk-tab {
+  flex: none; height: 38px; padding: 0 15px; border-radius: 99px;
+  font-family: var(--font-title); font-size: 16px; color: var(--choco-soft);
+  background: var(--ivory); box-shadow: inset 0 0 0 1.5px var(--line);
+  transition: background .15s ease, color .15s ease;
+}
+.rk-tab.on { background: var(--brown); color: #FFF6EA; box-shadow: 0 3px 8px rgba(110, 63, 37, .18); }
+.rk-list {
+  flex: 1 1 auto; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; gap: 8px; padding: 2px 2px 12px; margin: 0 -2px;
+}
+.rk-row {
+  flex: none; display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 6px 16px 6px 10px;
+  border-radius: 18px; background: var(--ivory);
+  box-shadow: 0 3px 10px rgba(110, 63, 37, .07), inset 0 0 0 1.5px var(--line);
+}
+.rk-row.top { min-height: 60px; }
+.rk-row.me { background: #FFF1E0; box-shadow: 0 4px 12px rgba(240, 138, 36, .16), inset 0 0 0 2px var(--orange); }
+.rk-rank { width: 36px; flex: none; display: grid; place-items: center; font-family: var(--font-title); font-size: 18px; color: var(--choco-soft); }
+.rk-rank svg { width: 32px; height: 36px; }
+.rk-name { flex: 1; min-width: 0; font-family: var(--font-title); font-size: 17.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk-cm { flex: none; font-family: var(--font-title); font-size: 18px; font-variant-numeric: tabular-nums; }
+.rk-cm small { font-size: .72em; color: var(--choco-soft); }
+.rk-state { margin: auto 0; padding: 20px 10px 40px; text-align: center; font-size: 16px; line-height: 1.6; color: var(--choco-soft); }
+.rk-state .btn { display: inline-block; flex: none; width: auto; height: 44px; padding: 0 22px; margin-top: 14px; font-size: 16px; border-radius: 16px; }
+.rk-dots { display: flex; justify-content: center; gap: 7px; margin-bottom: 12px; }
+.rk-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--orange); animation: rkdot 1s ease-in-out infinite; }
+.rk-dots i:nth-child(2) { animation-delay: .15s; }
+.rk-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes rkdot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-5px); } }
+
+.rk-me {
+  flex: none; padding: 12px 16px 14px; border-radius: 20px; background: var(--ivory);
+  box-shadow: 0 6px 18px rgba(110, 63, 37, .10), inset 0 0 0 1.5px var(--line);
+}
+.rk-me-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.rk-me-label { font-size: 13.5px; color: var(--choco-soft); }
+.rk-edit { display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; color: var(--orange); padding: 4px 0 4px 10px; font-family: var(--font-title); }
+.rk-edit svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.rk-me-row { display: flex; align-items: center; gap: 10px; font-family: var(--font-title); font-size: 18px; }
+.rk-me-row .rk-me-rank { color: var(--orange); flex: none; }
+.rk-me-row .sep { color: var(--line); flex: none; }
+.rk-me-row .rk-me-name { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk-me-row .rk-me-cm { flex: none; font-variant-numeric: tabular-nums; }
+.rk-me-empty { font-size: 15.5px; color: var(--choco-soft); }
+.rk-me-empty b { font-family: var(--font-title); font-weight: 400; color: var(--choco); margin-right: 6px; }
+
 .fader { position: absolute; inset: 0; z-index: 5; background: var(--cream); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
 .fader.on { opacity: 1; }
 
@@ -215,13 +293,55 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
         <svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" /></svg>
       </button>
       <h2 class="bar-title">라면 선택</h2>
-      <span class="icon-spacer"></span>
+      <button class="icon-btn" data-act="rank" aria-label="전체 랭킹">
+        <svg viewBox="0 0 24 24"><path d="M7.5 4.5h9v4.2a4.5 4.5 0 0 1-9 0z M7.5 6.2H4.8v1.1a3 3 0 0 0 3.1 3 M16.5 6.2h2.7v1.1a3 3 0 0 1-3.1 3 M12 13.2v3.6 M8.6 19.6h6.8 M9.8 19.6c0-1.6.9-2.8 2.2-2.8s2.2 1.2 2.2 2.8" /></svg>
+      </button>
     </div>
     <p class="sub">도전할 라면을 골라보세요!</p>
     <div class="cards" id="cards"></div>
     <div class="bottom">
       <button class="btn primary" data-act="start">시작하기</button>
     </div>
+  </section>
+
+  <!-- 닉네임 설정 -->
+  <section class="screen" id="s-nick" aria-label="닉네임 설정">
+    <div class="topbar">
+      <button class="icon-btn" data-act="nick-back" id="nk-back" aria-label="뒤로가기">
+        <svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" /></svg>
+      </button>
+      <span></span>
+      <span class="icon-spacer"></span>
+    </div>
+    <div class="nk-head">
+      <h1 class="nk-title" id="nk-title">닉네임을 정해주세요!</h1>
+      <p class="nk-sub">어떤 이름으로 기록을 남길까요?</p>
+    </div>
+    <div class="nk-art" id="nk-art" aria-hidden="true"></div>
+    <form class="nk-form" id="nk-form" autocomplete="off" novalidate>
+      <input class="nk-input" id="nk-input" type="text" inputmode="text" placeholder="닉네임을 입력해주세요" maxlength="20"
+        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="nk-hint">
+      <p class="nk-hint" id="nk-hint" aria-live="polite">2~10글자로 입력해주세요.</p>
+    </form>
+    <p class="nk-note" id="nk-note"></p>
+    <div class="bottom">
+      <button class="btn primary" data-act="nick-go" id="nk-go" disabled>이 이름으로 시작하기</button>
+    </div>
+  </section>
+
+  <!-- 전체 랭킹 -->
+  <section class="screen" id="s-rank" aria-label="전체 랭킹">
+    <div class="topbar">
+      <button class="icon-btn" data-act="rank-back" aria-label="뒤로가기">
+        <svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" /></svg>
+      </button>
+      <h2 class="bar-title">전체 랭킹</h2>
+      <span class="icon-spacer"></span>
+    </div>
+    <p class="sub">면발 장인들은 얼마나 뽑았을까요?</p>
+    <div class="rk-tabs" id="rk-tabs" role="tablist" aria-label="라면 종류"></div>
+    <div class="rk-list" id="rk-list" aria-live="polite"></div>
+    <div class="rk-me" id="rk-me"></div>
   </section>
 
   <!-- SCREEN 03 게임 플레이 -->
@@ -388,6 +508,333 @@ NG.RAMEN = [
 NG.ramenById = function (id) {
   return NG.RAMEN.find(r => r.id === id) || NG.RAMEN[0];
 };
+
+</script>
+<script>
+/*
+ * 온라인 랭킹 서버(Firebase) 연결 정보
+ * ------------------------------------------------------------
+ * Firebase 콘솔 > 프로젝트 설정 > 일반 > 내 앱(웹 앱)에 나오는 값을 그대로 넣어 주세요.
+ * 이 값들은 웹 앱에 공개되는 "식별용" 값이라 비밀번호가 아닙니다.
+ * 실제 보안은 firestore.rules(데이터베이스 보안 규칙)가 담당합니다.
+ *
+ * 값이 비어 있으면 온라인 기능은 꺼지고, 게임은 기존처럼 오프라인으로만 동작합니다.
+ * 설정 방법은 README.md 의 "온라인 랭킹 설정" 항목을 참고하세요.
+ */
+window.NG = window.NG || {};
+
+NG.FIREBASE = {
+  apiKey: '',
+  projectId: '',
+};
+
+</script>
+<script>
+/*
+ * 온라인 기능 — 익명 인증, 닉네임, 기록 등록, 전체 랭킹
+ * ------------------------------------------------------------
+ * Firebase(익명 인증 + Cloud Firestore)를 SDK 없이 REST API로 사용합니다.
+ * 서버 쪽 검증(권한, 기록 상한, 30초 제한, 반복 제출 제한)은 firestore.rules 가 담당합니다.
+ *
+ * 데이터 구조
+ *   users/{uid}                     닉네임, 가입 날짜, 마지막 플레이 날짜
+ *   nicknames/{소문자 닉네임}        { uid }  — 닉네임 중복 방지용
+ *   sessions/{uid}                  이번 판 시작 정보(서버 시각) — 기록 검증용
+ *   leaderboards/{라면}/entries/{uid} 라면별 최고 기록 1개 (bestMm = 0.1cm 단위 정수)
+ */
+(function () {
+  const NG = window.NG;
+  const RAMEN_IDS = ['basic', 'sagol', 'spicy', 'jjajang', 'bulldak'];
+
+  // ---------- 연결 대상 ----------
+  const cfg = Object.assign({}, NG.FIREBASE || {});
+  let emu = null;
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('emu') && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+      emu = location.hostname;
+      cfg.apiKey = 'demo-key'; cfg.projectId = q.get('emu') === '1' ? 'demo-noodle' : q.get('emu');
+    }
+  } catch (e) {}
+  const enabled = !!(cfg.apiKey && cfg.projectId);
+  const AUTH = emu ? `http://${emu}:9099/identitytoolkit.googleapis.com/v1` : 'https://identitytoolkit.googleapis.com/v1';
+  const TOKEN = emu ? `http://${emu}:9099/securetoken.googleapis.com/v1` : 'https://securetoken.googleapis.com/v1';
+  const FS = (emu ? `http://${emu}:8080/v1` : 'https://firestore.googleapis.com/v1');
+  const DB = `projects/${cfg.projectId}/databases/(default)/documents`;
+  const docName = path => `${DB}/${path}`;
+
+  // ---------- 로컬 저장 ----------
+  const K_AUTH = 'noodle.auth.v1', K_PROFILE = 'noodle.profile.v1', K_OBEST = 'noodle.onlineBest.v1';
+  const mem = {};
+  const ls = {
+    get(k) { try { const v = window.localStorage.getItem(k); return v === null ? (mem[k] ?? null) : v; } catch (e) { return mem[k] ?? null; } },
+    set(k, v) { mem[k] = v; try { window.localStorage.setItem(k, v); } catch (e) {} },
+    del(k) { delete mem[k]; try { window.localStorage.removeItem(k); } catch (e) {} },
+  };
+  const jget = k => { try { return JSON.parse(ls.get(k) || 'null'); } catch (e) { return null; } };
+  const jset = (k, v) => ls.set(k, JSON.stringify(v));
+
+  // ---------- 닉네임 규칙 (서버 규칙과 동일하게 유지) ----------
+  const NAME_RE = /^[가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9_]+$/u;
+  // 부적절한 단어 (firestore.rules 의 BAD 와 같은 목록)
+  const BAD = ['씨발', '시발', 'ㅅㅂ', 'ㅆㅂ', '씨바', '시바', '병신', 'ㅂㅅ', '븅신', '좆', '존나', 'ㅈㄴ', '지랄', 'ㅈㄹ', '개새', '새끼', '썅', '염병', '미친', '닥쳐', '꺼져', '엠창', '느금', '니미', '애미', '애비', '창녀', '걸레', '보지', '자지', '섹스', '야동', '운영자', '관리자', '운영진',
+    'fuck', 'shit', 'bitch', 'sex', 'porn', 'dick', 'pussy', 'cock', 'nigg', 'admin', 'asshole'];
+  function checkName(raw) {
+    const name = String(raw || '').trim();
+    const len = Array.from(name).length;
+    if (len === 0) return { ok: false, name, msg: '' };
+    if (len < 2 || len > 10) return { ok: false, name, msg: '2~10글자로 입력해주세요.' };
+    if (!NAME_RE.test(name)) return { ok: false, name, msg: '한글, 영문, 숫자, 밑줄(_)만 쓸 수 있어요.' };
+    const low = name.toLowerCase(), squash = low.replace(/[0-9_]/g, '');
+    if (BAD.some(w => low.includes(w) || squash.includes(w))) return { ok: false, name, msg: '사용할 수 없는 닉네임이에요.' };
+    return { ok: true, name, msg: '' };
+  }
+
+  // ---------- REST 도우미 ----------
+  class NetError extends Error { constructor(status, code, msg) { super(msg || code || 'network'); this.status = status; this.code = code; } }
+  async function req(url, opt = {}, timeoutMs = 12000) {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), timeoutMs);
+    let res;
+    try { res = await fetch(url, Object.assign({}, opt, { signal: ctl.signal })); }
+    catch (e) { throw new NetError(0, 'NETWORK'); }
+    finally { clearTimeout(t); }
+    const txt = await res.text();
+    let body = null; try { body = txt ? JSON.parse(txt) : null; } catch (e) {}
+    if (!res.ok) {
+      const err = body && body.error;
+      throw new NetError(res.status, (err && (err.status || err.message)) || 'HTTP_' + res.status, err && err.message);
+    }
+    return body;
+  }
+  const enc = v => {
+    if (v === null) return { nullValue: null };
+    if (typeof v === 'boolean') return { booleanValue: v };
+    if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+    return { stringValue: String(v) };
+  };
+  const fields = o => { const f = {}; for (const k in o) f[k] = enc(o[k]); return f; };
+  const dec = v => {
+    if (!v) return null;
+    if ('stringValue' in v) return v.stringValue;
+    if ('integerValue' in v) return Number(v.integerValue);
+    if ('doubleValue' in v) return v.doubleValue;
+    if ('booleanValue' in v) return v.booleanValue;
+    if ('timestampValue' in v) return v.timestampValue;
+    return null;
+  };
+  const unpack = doc => { const o = {}; for (const k in (doc.fields || {})) o[k] = dec(doc.fields[k]); return o; };
+
+  // ---------- 인증 (익명) ----------
+  let authP = null;
+  async function signUp() {
+    const r = await req(`${AUTH}/accounts:signUp?key=${encodeURIComponent(cfg.apiKey)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }),
+    });
+    const a = { uid: r.localId, idToken: r.idToken, refreshToken: r.refreshToken, exp: Date.now() + (Number(r.expiresIn) || 3600) * 1000 };
+    jset(K_AUTH, a);
+    return a;
+  }
+  async function refresh(a) {
+    const r = await req(`${TOKEN}/token?key=${encodeURIComponent(cfg.apiKey)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(a.refreshToken),
+    });
+    const n = { uid: r.user_id || a.uid, idToken: r.id_token, refreshToken: r.refresh_token || a.refreshToken, exp: Date.now() + (Number(r.expires_in) || 3600) * 1000 };
+    jset(K_AUTH, n);
+    return n;
+  }
+  // 이 기기·브라우저의 계정을 사용. 없으면 새 익명 계정을 발급.
+  function auth(allowCreate) {
+    if (authP) return authP;
+    authP = (async () => {
+      const a = jget(K_AUTH);
+      if (a && a.refreshToken) {
+        if (a.idToken && a.exp > Date.now() + 60000) return a;
+        return await refresh(a);
+      }
+      if (!allowCreate) throw new NetError(401, 'NO_ACCOUNT');
+      return await signUp();
+    })();
+    authP.catch(() => {}).then(() => { authP = null; });
+    return authP;
+  }
+  const H = a => ({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.idToken });
+
+  async function getDoc(path, a) {
+    try { return unpack(await req(`${FS}/${docName(path)}`, { headers: a ? H(a) : {} })); }
+    catch (e) { if (e.status === 404) return null; throw e; }
+  }
+  async function commit(a, writes) {
+    return req(`${FS}/${DB}:commit`, { method: 'POST', headers: H(a), body: JSON.stringify({ writes }) });
+  }
+  const TS = (...paths) => paths.map(p => ({ fieldPath: p, setToServerValue: 'REQUEST_TIME' }));
+
+  // ---------- 프로필 ----------
+  function profile() { return jget(K_PROFILE); }
+  function onlineBest(id) { const o = jget(K_OBEST) || {}; return typeof o[id] === 'number' ? o[id] : null; }
+  function setOnlineBest(id, mm) { const o = jget(K_OBEST) || {}; o[id] = mm; jset(K_OBEST, o); }
+
+  async function nameTaken(key, uid) {
+    const d = await getDoc('nicknames/' + encodeURIComponent(key));
+    return !!(d && d.uid !== uid);
+  }
+
+  // 닉네임 등록 또는 변경. 결과: { ok } | { ok:false, reason:'invalid'|'taken'|'network' , msg }
+  async function saveNickname(raw) {
+    const chk = checkName(raw);
+    if (!chk.ok) return { ok: false, reason: 'invalid', msg: chk.msg || '2~10글자로 입력해주세요.' };
+    const name = chk.name, key = name.toLowerCase();
+    if (!enabled) { // 서버 미설정: 이 기기에만 저장
+      const p = profile() || { uid: 'local' };
+      p.nickname = name; jset(K_PROFILE, p);
+      return { ok: true, offline: true };
+    }
+    try {
+      const a = await auth(true);
+      if (await nameTaken(key, a.uid)) return { ok: false, reason: 'taken', msg: '이미 사용 중인 닉네임이에요!' };
+      const me = await getDoc('users/' + a.uid, a);
+      const writes = [];
+      if (!me) {
+        writes.push({ update: { name: docName('users/' + a.uid), fields: fields({ nickname: name, nicknameKey: key }) }, updateTransforms: TS('createdAt', 'lastPlayedAt'), currentDocument: { exists: false } });
+        writes.push({ update: { name: docName('nicknames/' + key), fields: fields({ uid: a.uid }) }, currentDocument: { exists: false } });
+      } else {
+        writes.push({ update: { name: docName('users/' + a.uid), fields: fields({ nickname: name, nicknameKey: key }) }, updateMask: { fieldPaths: ['nickname', 'nicknameKey'] }, currentDocument: { exists: true } });
+        if (me.nicknameKey !== key) {
+          writes.push({ update: { name: docName('nicknames/' + key), fields: fields({ uid: a.uid }) }, currentDocument: { exists: false } });
+          if (me.nicknameKey) writes.push({ delete: docName('nicknames/' + me.nicknameKey) });
+        }
+        // 랭킹에 표시되는 닉네임도 함께 변경 (기록·순위는 그대로)
+        const mine = await Promise.all(RAMEN_IDS.map(r => getDoc(`leaderboards/${r}/entries/${a.uid}`).then(d => d && r)));
+        for (const r of mine) if (r) writes.push({ update: { name: docName(`leaderboards/${r}/entries/${a.uid}`), fields: fields({ nickname: name }) }, updateMask: { fieldPaths: ['nickname'] }, currentDocument: { exists: true } });
+      }
+      try { await commit(a, writes); }
+      catch (e) {
+        if (e.status && e.status !== 0 && await nameTaken(key, a.uid).catch(() => false)) return { ok: false, reason: 'taken', msg: '이미 사용 중인 닉네임이에요!' };
+        throw e;
+      }
+      jset(K_PROFILE, { uid: a.uid, nickname: name });
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, reason: 'network', msg: '연결이 불안정해요. 다시 시도해 주세요.' };
+    }
+  }
+
+  // ---------- 플레이 기록 ----------
+  // 판 시작 시: 서버 시각으로 시작 정보를 남김 (기록 검증용) + 마지막 플레이 날짜 갱신
+  let play = null;
+  function beginPlay(ramenId) {
+    play = null;
+    const p = profile();
+    if (!enabled || !p || p.uid === 'local') return;
+    const playId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    const cur = { ramenId, playId };
+    cur.ready = (async () => {
+      const a = await auth(false);
+      await commit(a, [
+        { update: { name: docName('sessions/' + a.uid), fields: fields({ ramen: ramenId, playId, used: false }) }, updateTransforms: TS('startedAt') },
+        { update: { name: docName('users/' + a.uid), fields: {} }, updateMask: { fieldPaths: [] }, updateTransforms: TS('lastPlayedAt'), currentDocument: { exists: true } },
+      ]);
+      return a;
+    })();
+    cur.ready.catch(() => {});
+    play = cur;
+  }
+
+  // 연결이 잠깐 끊긴 경우에만 몇 번 다시 시도 (서버가 거부한 요청은 다시 보내지 않음)
+  async function retry(fn) {
+    for (let i = 0; ; i++) {
+      try { return await fn(); }
+      catch (e) {
+        if (e.status !== 0 || i >= 3) throw e;
+        await new Promise(r => setTimeout(r, [2000, 5000, 15000][i]));
+      }
+    }
+  }
+
+  // 판 종료 시: 온라인 최고 기록을 넘었을 때만 서버에 등록
+  async function finishPlay(ramenId, cm, durationMs) {
+    const cur = play; play = null;
+    if (!cur || cur.ramenId !== ramenId) return { submitted: false };
+    const mm = Math.round(cm * 10);
+    const prev = onlineBest(ramenId);
+    if (mm <= 0 || (prev !== null && mm <= prev)) return { submitted: false };
+    const p = profile();
+    try {
+      const a = await cur.ready;
+      const path = `leaderboards/${ramenId}/entries/${a.uid}`;
+      await retry(() => commit(a, [
+        { update: { name: docName(path), fields: fields({ uid: a.uid, ramen: ramenId, nickname: p.nickname, bestMm: mm, playId: cur.playId, durationMs: Math.max(0, Math.min(30500, Math.round(durationMs))) }) }, updateTransforms: TS('achievedAt') },
+        { update: { name: docName('sessions/' + a.uid), fields: fields({ used: true }) }, updateMask: { fieldPaths: ['used'] }, currentDocument: { exists: true } },
+      ]));
+      setOnlineBest(ramenId, mm);
+      return { submitted: true };
+    } catch (e) {
+      // 서버보다 낮은 기록이었다면 서버 값을 다시 받아 둠
+      syncMine().catch(() => {});
+      return { submitted: false, error: e };
+    }
+  }
+
+  // 서버에 있는 내 라면별 최고 기록을 기기에 맞춰 둠
+  async function syncMine() {
+    const p = profile();
+    if (!enabled || !p || p.uid === 'local') return;
+    const res = await Promise.all(RAMEN_IDS.map(r => getDoc(`leaderboards/${r}/entries/${p.uid}`)));
+    const o = {};
+    RAMEN_IDS.forEach((r, i) => { if (res[i]) o[r] = res[i].bestMm; });
+    jset(K_OBEST, o);
+    return o;
+  }
+
+  // ---------- 랭킹 조회 ----------
+  async function runQuery(ramenId, sq) {
+    const rows = await req(`${FS}/${DB}/leaderboards/${ramenId}:runQuery`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ structuredQuery: Object.assign({ from: [{ collectionId: 'entries' }] }, sq) }),
+    });
+    return (rows || []).filter(r => r.document).map(r => unpack(r.document));
+  }
+  async function count(ramenId, where) {
+    const rows = await req(`${FS}/${DB}/leaderboards/${ramenId}:runAggregationQuery`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: 'entries' }], where }, aggregations: [{ alias: 'n', count: {} }] } }),
+    });
+    const r = (rows || []).find(x => x.result);
+    return r ? Number(dec(r.result.aggregateFields.n)) : 0;
+  }
+  const fEq = (f, v) => ({ fieldFilter: { field: { fieldPath: f }, op: 'EQUAL', value: enc(v) } });
+  const fGt = (f, v) => ({ fieldFilter: { field: { fieldPath: f }, op: 'GREATER_THAN', value: enc(v) } });
+  // 정렬: 기록 높은 순, 같으면 먼저 달성한 사람이 위
+  const cmp = (a, b) => (b.bestMm - a.bestMm) || (a.achievedAt < b.achievedAt ? -1 : a.achievedAt > b.achievedAt ? 1 : (a.uid < b.uid ? -1 : 1));
+
+  async function top10(ramenId) {
+    let list = await runQuery(ramenId, { orderBy: [{ field: { fieldPath: 'bestMm' }, direction: 'DESCENDING' }], limit: 10 });
+    if (list.length === 10) { // 10위 동점자 정리
+      const ties = await runQuery(ramenId, { where: fEq('bestMm', list[9].bestMm) });
+      const seen = new Set(list.map(x => x.uid));
+      list = list.concat(ties.filter(x => !seen.has(x.uid)));
+    }
+    return list.sort(cmp).slice(0, 10).map((x, i) => ({ rank: i + 1, uid: x.uid, nickname: x.nickname, cm: x.bestMm / 10 }));
+  }
+
+  async function myRank(ramenId) {
+    const p = profile();
+    if (!p || p.uid === 'local') return null;
+    const me = await getDoc(`leaderboards/${ramenId}/entries/${p.uid}`);
+    if (!me) return null;
+    const [higher, ties] = await Promise.all([count(ramenId, fGt('bestMm', me.bestMm)), runQuery(ramenId, { where: fEq('bestMm', me.bestMm) })]);
+    const before = ties.filter(x => x.uid !== me.uid && cmp(x, me) < 0).length;
+    const o = jget(K_OBEST) || {}; o[ramenId] = me.bestMm; jset(K_OBEST, o);
+    return { rank: higher + before + 1, nickname: me.nickname, cm: me.bestMm / 10, uid: me.uid };
+  }
+
+  NG.Online = {
+    enabled, RAMEN_IDS, checkName, profile, saveNickname,
+    beginPlay, finishPlay, syncMine, top10, myRank,
+    get uid() { const p = profile(); return p && p.uid; },
+  };
+})();
 
 </script>
 <script>
@@ -1384,7 +1831,8 @@ NG.ramenById = function (id) {
     }
 
     updateCamera(dt) {
-      const region = REGIONS[this.mode] || REGIONS.play;
+      // 닉네임 화면: 화면 안의 작은 영역(customRegion)에 라면을 작게 배치
+      const region = (this.mode === 'nick' && this.customRegion) || REGIONS[this.mode] || REGIONS.play;
       const fov = this.camera.fov * Math.PI / 180, tn = Math.tan(fov / 2);
       const aspect = this.camera.aspect;
       let maxY = Math.max(this.tip.y + 0.5, B.rimY + 0.75);
@@ -1396,7 +1844,7 @@ NG.ramenById = function (id) {
       const halfW = 1.5;
       // 키가 클수록 카메라 각도를 수평에 가깝게
       const pitch = (22 - 12 * Math.min(1, Math.max(0, (H - 2.2) / 5))) * Math.PI / 180;
-      let d = Math.max(H * Math.cos(pitch) * 1.02 / (frac * 2 * tn), (2 * halfW) / (0.9 * 2 * tn * aspect), 4.5);
+      let d = Math.max(H * Math.cos(pitch) * 1.02 / (frac * 2 * tn), (2 * halfW) / ((region.w || 0.9) * 2 * tn * aspect), 4.5);
       const cy = (minY + maxY) / 2;
       const off = ((region.top + region.bottom) / 2 - 0.5) * 2 * d * tn;
       const want = { d, cy, off, pitch };
@@ -1647,7 +2095,7 @@ NG.ramenById = function (id) {
       setTimeout(() => {
         if (gen !== this.gen) return;        // 그 사이 재시작된 경우 무시
         this.state = 'ended';
-        this.hooks.onEnd({ reason, cm, best, isRecord, ramen: this.ramen });
+        this.hooks.onEnd({ reason, cm, best, isRecord, ramen: this.ramen, durationMs: Math.round(Math.min(this.elapsed, C.timeLimit) * 1000) });
       }, reason === 'snap' ? C.snapToResultDelay : C.timeUpToResultDelay);
     }
 
@@ -1659,7 +2107,9 @@ NG.ramenById = function (id) {
 </script>
 <script>
 /*
- * 화면 흐름 — 온보딩 → 라면 선택 → 게임 플레이 → 결과
+ * 화면 흐름 — (최초) 온보딩 → 닉네임 설정 → 라면 선택 → 게임 플레이 → 결과
+ *            (재방문) 라면 선택 → 게임 플레이 → 결과
+ *            라면 선택 ↔ 전체 랭킹 ↔ 닉네임 변경
  */
 (function () {
   const NG = window.NG;
@@ -1675,7 +2125,8 @@ NG.ramenById = function (id) {
   NG.stage = stage;
   NG.Haptics.init();
 
-  const screens = { onboard: $('#s-onboard'), select: $('#s-select'), play: $('#s-play'), result: $('#s-result') };
+  const screens = { onboard: $('#s-onboard'), nick: $('#s-nick'), select: $('#s-select'), rank: $('#s-rank'), play: $('#s-play'), result: $('#s-result') };
+  const ON = NG.Online;
   let current = null;
   let selected = NG.ramenById(NG.Store.last());
 
@@ -1688,7 +2139,11 @@ NG.ramenById = function (id) {
       if (el.textContent !== txt) el.textContent = txt;
       el.classList.toggle('low', remain <= 5);
     },
-    onEnd(res) { showResult(res); },
+    onEnd(res) {
+      showResult(res);
+      // 온라인 랭킹: 서버 기록보다 높을 때만 등록 (결과 화면과 무관하게 뒤에서 처리)
+      ON.finishPlay(res.ramen.id, res.cm, res.durationMs).then(r => { if (r.submitted) rankCache = {}; });
+    },
   });
   NG.game = game;
 
@@ -1696,8 +2151,8 @@ NG.ramenById = function (id) {
     if (current === name) return;
     current = name;
     for (const k in screens) screens[k].classList.toggle('on', k === name);
-    canvas.classList.toggle('hide', name === 'select');
-    if (name === 'onboard' || name === 'play' || name === 'result') stage.setMode(name);
+    canvas.classList.toggle('hide', name === 'select' || name === 'rank');
+    if (name === 'onboard' || name === 'play' || name === 'result' || name === 'nick') stage.setMode(name);
   }
 
   // 페이드를 거쳐 전환 (3D 장면을 바꿀 때)
@@ -1734,7 +2189,7 @@ NG.ramenById = function (id) {
   }
   function finishOnboard() {
     NG.Store.setOnboarded();
-    openSelect();
+    if (ON.profile()) openSelect(); else openNick('setup');
   }
   const ease = x => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
   // 온보딩용 짧은 3D 연출
@@ -1757,6 +2212,153 @@ NG.ramenById = function (id) {
       else { stage.height = 2.6 - 2.5 * ease((c - 4.4) / 1.0); stage.tension = 0; }
     }
   }
+
+  // ---------- 닉네임 설정 / 변경 ----------
+  let nickMode = 'setup', nickBusy = false;
+  const nkInput = $('#nk-input'), nkHint = $('#nk-hint'), nkGo = $('#nk-go');
+  const HINT = '2~10글자로 입력해주세요.';
+  function setHint(msg, warn) {
+    nkHint.textContent = msg || HINT;
+    nkHint.classList.toggle('warn', !!warn);
+    nkInput.classList.toggle('bad', !!warn);
+  }
+  function validateNick() {
+    const c = ON.checkName(nkInput.value);
+    const same = nickMode === 'edit' && ON.profile() && c.name === ON.profile().nickname;
+    nkGo.disabled = !c.ok || same || nickBusy;
+    setHint(c.msg, !!c.msg);
+    return c;
+  }
+  function placeNickArt() {
+    const app = $('#app').getBoundingClientRect(), r = $('#nk-art').getBoundingClientRect();
+    if (!app.height || r.height < 40) { stage.customRegion = { top: 0.3, bottom: 0.3, w: 0.01 }; return; }
+    // 입력창 위 빈 공간 가운데에 라면과 젓가락을 작게 (최대 높이 220px)
+    const h = Math.min(r.height, 220), mid = (r.top + r.bottom) / 2 - app.top;
+    stage.customRegion = { top: (mid - h / 2) / app.height, bottom: (mid + h / 2) / app.height, w: Math.min(0.5, (h * 0.85) / app.width) };
+    stage.camState = null;
+  }
+  function openNick(mode) {
+    game.cancel();
+    nickMode = mode;
+    nickBusy = false;
+    const p = ON.profile();
+    $('#nk-title').textContent = mode === 'edit' ? '닉네임을 바꿔볼까요?' : '닉네임을 정해주세요!';
+    nkGo.textContent = mode === 'edit' ? '이 이름으로 바꾸기' : '이 이름으로 시작하기';
+    $('#nk-back').classList.toggle('hidden', mode !== 'edit');
+    nkInput.value = mode === 'edit' && p ? p.nickname : '';
+    // 안내: 기존 개인 기록 처리, 계정 복구 범위
+    const hasLocal = Object.keys(NG.Store.bests()).length > 0;
+    $('#nk-note').innerHTML = (mode === 'setup' && hasLocal
+      ? '이전에 세운 <b>내 최고 기록은 그대로 남아 있어요.</b><br>온라인 랭킹에는 지금부터 플레이한 기록이 올라가요.<br>'
+      : '') + '닉네임과 기록은 이 기기의 브라우저에 연결돼요.<br>브라우저 데이터를 지우거나 기기를 바꾸면 이어서 쓸 수 없어요.';
+    stage.setRamen(NG.RAMEN[0]);
+    obT = 0;
+    validateNick();
+    show('nick');
+    requestAnimationFrame(placeNickArt);
+  }
+  async function submitNick() {
+    const c = validateNick();
+    if (!c.ok || nickBusy || nkGo.disabled) return;
+    nickBusy = true;
+    nkGo.disabled = true;
+    const label = nkGo.textContent;
+    nkGo.textContent = '확인하는 중…';
+    const r = await ON.saveNickname(nkInput.value);
+    nickBusy = false;
+    nkGo.textContent = label;
+    if (current !== 'nick') return;
+    if (r.ok) {
+      nkInput.blur();
+      rankCache = {};
+      if (nickMode === 'edit') openRank(rankRamen); else openSelect();
+    } else {
+      validateNick();
+      setHint(r.msg, true);
+      if (r.reason === 'network') nkGo.disabled = false;
+    }
+  }
+  nkInput.addEventListener('input', () => validateNick());
+  $('#nk-form').addEventListener('submit', e => { e.preventDefault(); submitNick(); });
+  function nickDemo(dt) {
+    obT += dt;
+    const c = obT % 4.8;
+    const h = c < 3.0 ? ease(c / 3.0) : 1 - ease((c - 3.0) / 1.8);
+    stage.height = 0.05 + 0.75 * h; stage.tension = 0;
+  }
+
+  // ---------- 전체 랭킹 ----------
+  let rankRamen = 'basic', rankCache = {}, rankReq = 0;
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MEDAL = {
+    1: ['#F4C542', '#D9A21F', '#7A4E0C'], 2: ['#DDE2E7', '#A7B0BA', '#4F5862'], 3: ['#EBB07E', '#B97640', '#6A3A17'],
+  };
+  const medal = n => `<svg viewBox="0 0 32 36" aria-label="${n}위"><path d="M9 1h6l3 9h-6z" fill="#F08A24"/><path d="M23 1h-6l-3 9h6z" fill="#C9452F"/>` +
+    `<circle cx="16" cy="22" r="11" fill="${MEDAL[n][0]}" stroke="${MEDAL[n][1]}" stroke-width="2"/>` +
+    `<text x="16" y="27.2" text-anchor="middle" font-family="Jua, sans-serif" font-size="14" fill="${MEDAL[n][2]}">${n}</text></svg>`;
+  function renderTabs() {
+    const box = $('#rk-tabs');
+    box.innerHTML = NG.RAMEN.map(r => `<button class="rk-tab${r.id === rankRamen ? ' on' : ''}" role="tab" aria-selected="${r.id === rankRamen}" data-rk="${r.id}">${r.name}</button>`).join('');
+    const on = box.querySelector('.on');
+    if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  const loadingHTML = '<div class="rk-state"><div class="rk-dots"><i></i><i></i><i></i></div>랭킹을 불러오는 중…</div>';
+  function renderList(data) {
+    const box = $('#rk-list');
+    if (data === 'loading') { box.innerHTML = loadingHTML; return; }
+    if (data === 'error') {
+      box.innerHTML = `<div class="rk-state">${ON.enabled ? '랭킹을 불러오지 못했어요.<br>다시 시도해 주세요.' : '랭킹 서버가 아직 연결되지 않았어요.'}<br><button class="btn secondary" data-act="rank-retry">새로고침</button></div>`;
+      return;
+    }
+    if (!data.top.length) { box.innerHTML = '<div class="rk-state">아직 기록이 없어요!<br>첫 번째 면발 장인이 되어보세요 🍜</div>'; return; }
+    const me = ON.uid;
+    box.innerHTML = data.top.map(x => `<div class="rk-row${x.rank <= 3 ? ' top' : ''}${x.uid === me ? ' me' : ''}">
+      <span class="rk-rank">${x.rank <= 3 ? medal(x.rank) : x.rank}</span>
+      <span class="rk-name">${esc(x.nickname)}</span>
+      <span class="rk-cm">${x.cm.toFixed(1)}<small> cm</small></span></div>`).join('');
+    box.scrollTop = 0;
+  }
+  const PEN = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4"/></svg>';
+  function renderMe(data) {
+    const p = ON.profile();
+    const name = p ? esc(p.nickname) : '';
+    let row;
+    if (data === 'loading') row = `<div class="rk-me-empty"><b>${name}</b>…</div>`;
+    else if (data === 'error' || !data) row = `<div class="rk-me-empty"><b>${name}</b>${data === 'error' ? '순위를 불러오지 못했어요' : '아직 도전 기록이 없어요!'}</div>`;
+    else row = `<div class="rk-me-row"><span class="rk-me-rank">${data.rank}위</span><span class="sep">|</span><span class="rk-me-name">${esc(data.nickname)}</span><span class="sep">|</span><span class="rk-me-cm">${data.cm.toFixed(1)} cm</span></div>`;
+    $('#rk-me').innerHTML = `<div class="rk-me-top"><span class="rk-me-label">나의 순위</span>${ON.enabled ? `<button class="rk-edit" data-act="nick-edit">${PEN}닉네임 변경</button>` : ''}</div>${row}`;
+  }
+  async function loadRank(id, force) {
+    const req = ++rankReq;
+    const cached = rankCache[id];
+    if (cached && !force) { renderList(cached); renderMe(cached.me); }
+    else { renderList('loading'); renderMe('loading'); }
+    if (!ON.enabled) { renderList('error'); renderMe(null); return; }
+    try {
+      const [top, me] = await Promise.all([ON.top10(id), ON.myRank(id)]);
+      rankCache[id] = { top, me };
+      if (req !== rankReq || current !== 'rank') return;
+      renderList(rankCache[id]); renderMe(me);
+    } catch (e) {
+      if (req !== rankReq || current !== 'rank') return;
+      if (!cached || force) { renderList('error'); renderMe('error'); }
+    }
+  }
+  function openRank(id) {
+    game.cancel();
+    rankRamen = id || selected.id;
+    renderTabs();
+    show('rank');
+    loadRank(rankRamen, true);
+  }
+  $('#rk-tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-rk]');
+    if (!b || b.dataset.rk === rankRamen) return;
+    NG.Sound.unlock(); NG.Sound.tap();
+    rankRamen = b.dataset.rk;
+    renderTabs();
+    loadRank(rankRamen, false);
+  });
 
   // ---------- 라면 선택 ----------
   let thumbs = null;
@@ -1792,6 +2394,7 @@ NG.ramenById = function (id) {
   function startGame() {
     fadeTo(() => {
       game.start(selected);
+      ON.beginPlay(selected.id);
       show('play');
     });
   }
@@ -1822,6 +2425,12 @@ NG.ramenById = function (id) {
     else if (act === 'start') startGame();
     else if (act === 'retry') { if (current === 'result') startGame(); }
     else if (act === 'pick') { if (current === 'result') openSelect(); }
+    else if (act === 'rank') openRank(selected.id);
+    else if (act === 'rank-back') openSelect();
+    else if (act === 'rank-retry') loadRank(rankRamen, true);
+    else if (act === 'nick-edit') openNick('edit');
+    else if (act === 'nick-back') { if (nickMode === 'edit') openRank(rankRamen); }
+    else if (act === 'nick-go') submitNick();
   });
 
   // ---------- 루프 ----------
@@ -1831,8 +2440,9 @@ NG.ramenById = function (id) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
     if (current === 'onboard') demo(dt);
+    if (current === 'nick') nickDemo(dt);
     if (current === 'play') game.update(dt);
-    if (current !== 'select') stage.update(dt);
+    if (current !== 'select' && current !== 'rank') stage.update(dt);
     requestAnimationFrame(frame);
   }
 
@@ -1851,15 +2461,17 @@ NG.ramenById = function (id) {
   });
   window.addEventListener('pagehide', () => game.pauseForBackground());
 
-  const onResize = () => stage.resize();
+  const onResize = () => { stage.resize(); if (current === 'nick') placeNickArt(); };
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', () => setTimeout(onResize, 200));
   // 더블탭/핀치 확대 방지
   document.addEventListener('gesturestart', e => e.preventDefault());
   document.addEventListener('dblclick', e => e.preventDefault());
 
-  // 시작: 최초 실행 시에만 온보딩
-  if (NG.Store.onboarded()) openSelect(); else openOnboard();
+  // 시작: 최초 실행 시에만 온보딩, 닉네임이 없으면 닉네임 설정부터
+  if (!NG.Store.onboarded()) openOnboard();
+  else if (!ON.profile()) openNick('setup');
+  else { openSelect(); ON.syncMine().catch(() => {}); }
   requestAnimationFrame(t => { last = t; frame(t); });
 
   // PWA 서비스 워커 (호스팅 환경에서만)

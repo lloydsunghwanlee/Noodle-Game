@@ -186,7 +186,8 @@
     }
 
     updateCamera(dt) {
-      const region = REGIONS[this.mode] || REGIONS.play;
+      // 닉네임 화면: 화면 안의 작은 영역(customRegion)에 라면을 작게 배치
+      const region = (this.mode === 'nick' && this.customRegion) || REGIONS[this.mode] || REGIONS.play;
       const fov = this.camera.fov * Math.PI / 180, tn = Math.tan(fov / 2);
       const aspect = this.camera.aspect;
       let maxY = Math.max(this.tip.y + 0.5, B.rimY + 0.75);
@@ -198,7 +199,7 @@
       const halfW = 1.5;
       // 키가 클수록 카메라 각도를 수평에 가깝게
       const pitch = (22 - 12 * Math.min(1, Math.max(0, (H - 2.2) / 5))) * Math.PI / 180;
-      let d = Math.max(H * Math.cos(pitch) * 1.02 / (frac * 2 * tn), (2 * halfW) / (0.9 * 2 * tn * aspect), 4.5);
+      let d = Math.max(H * Math.cos(pitch) * 1.02 / (frac * 2 * tn), (2 * halfW) / ((region.w || 0.9) * 2 * tn * aspect), 4.5);
       const cy = (minY + maxY) / 2;
       const off = ((region.top + region.bottom) / 2 - 0.5) * 2 * d * tn;
       const want = { d, cy, off, pitch };
