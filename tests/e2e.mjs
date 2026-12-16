@@ -40,17 +40,20 @@ async function play(page, ramenName, strokes) {
   assert.ok(await visible(page, '#s-play'));
   const m = page.mouse;
   for (let s = 0; s < strokes; s++) {
-    await m.move(195, 760); await m.down();
-    for (let y = 760; y > 260; y -= 20) { await m.move(195, y); await sleep(30); }
+    await m.move(195, 720); await m.down();
+    for (let y = 720; y > 260; y -= 20) { await m.move(195, y); await sleep(30); }
     await m.up(); await sleep(200);
   }
   // 빠르게 당겨서 끊기
   for (let k = 0; k < 6 && await visible(page, '#s-play'); k++) {
-    await m.move(195, 800); await m.down();
-    for (let y = 800; y > 60; y -= 90) { await m.move(195, y); await sleep(8); }
+    await m.move(195, 730); await m.down();
+    for (let y = 730; y > 60; y -= 90) { await m.move(195, y); await sleep(8); }
     await m.up();
     await sleep(150);
   }
+  // 코인 업데이트 후: 끊기면 부활 팝업이 먼저 뜸 → 결과 보기
+  await page.waitForSelector('#s-result.on, #m-revive.on', { timeout: 40000 });
+  if (await page.$('#m-revive.on')) { await page.click('[data-act="revive-no"]'); }
   await page.waitForSelector('#s-result.on', { timeout: 40000 });
   return Number(await page.textContent('#res-cm'));
 }

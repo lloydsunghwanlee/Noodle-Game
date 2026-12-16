@@ -226,6 +226,8 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .rk-rank { width: 36px; flex: none; display: grid; place-items: center; font-family: var(--font-title); font-size: 18px; color: var(--choco-soft); }
 .rk-rank svg { width: 32px; height: 36px; }
 .rk-name { flex: 1; min-width: 0; font-family: var(--font-title); font-size: 17.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk-items { flex: none; display: inline-flex; gap: 1px; margin-left: -6px; opacity: .85; }
+.rk-items svg { width: 14px; height: 14px; }
 .rk-cm { flex: none; font-family: var(--font-title); font-size: 18px; font-variant-numeric: tabular-nums; }
 .rk-cm small { font-size: .72em; color: var(--choco-soft); }
 .rk-state { margin: auto 0; padding: 20px 10px 40px; text-align: center; font-size: 16px; line-height: 1.6; color: var(--choco-soft); }
@@ -252,10 +254,150 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .rk-me-empty { font-size: 15.5px; color: var(--choco-soft); }
 .rk-me-empty b { font-family: var(--font-title); font-weight: 400; color: var(--choco); margin-right: 6px; }
 
+/* ---------- 코인 · 아이템 ---------- */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+svg.coin { width: 18px; height: 18px; flex: none; }
+.topbar { position: relative; }
+.bar-title.center { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; pointer-events: none; }
+.bar-right { display: flex; align-items: center; gap: 8px; }
+.coin-pill {
+  display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px 0 8px; border-radius: 99px;
+  background: var(--ivory); box-shadow: 0 2px 6px rgba(110, 63, 37, .10), inset 0 0 0 1.5px var(--line);
+  font-family: var(--font-title); font-size: 16px; color: var(--brown); line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.coin-pill svg.coin { width: 20px; height: 20px; }
+button.coin-pill:active { transform: scale(.96); }
+.coin-num { display: inline-block; min-width: 1ch; text-align: right; transition: color .3s ease; }
+.coin-num.down { animation: coinDown .5s ease; }
+.coin-num.up { animation: coinUp .6s ease; }
+@keyframes coinDown { 0% { transform: translateY(-5px); opacity: .3; } 60% { color: var(--orange); } 100% { transform: none; opacity: 1; } }
+@keyframes coinUp { 0% { transform: translateY(5px); opacity: .3; } 40% { color: var(--orange); transform: scale(1.12); } 100% { transform: none; opacity: 1; } }
+.coin-pill.play { position: absolute; z-index: 3; right: 14px; top: calc(var(--safe-t) + 12px); pointer-events: none; height: 32px; font-size: 15.5px; }
+
+/* 타이머 +10초, 무적 표시 */
+.timer-wrap { position: relative; display: inline-block; }
+.time-plus {
+  position: absolute; left: 100%; top: 50%; margin-left: 8px; white-space: nowrap;
+  font-family: var(--font-title); font-size: 17px; color: var(--orange);
+  opacity: 0; transform: translateY(-50%); pointer-events: none;
+}
+.time-plus.show { animation: plusUp 1.2s ease-out forwards; }
+@keyframes plusUp { 0% { opacity: 0; transform: translateY(-20%) scale(.8); } 20% { opacity: 1; transform: translateY(-60%) scale(1.05); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-160%); } }
+.timer.bump { animation: tbump .6s ease; }
+@keyframes tbump { 30% { transform: scale(1.18); color: var(--orange); } }
+.shield-badge {
+  display: flex; width: max-content; align-items: center; gap: 4px; margin: 8px auto 0; height: 26px; padding: 0 11px 0 7px; border-radius: 99px;
+  background: rgba(255, 249, 240, .92); box-shadow: 0 2px 6px rgba(110, 63, 37, .10), inset 0 0 0 1.5px #F7D49A;
+  font-family: var(--font-title); font-size: 14px; color: var(--brown); font-variant-numeric: tabular-nums;
+  opacity: 0; transform: translateY(-4px); transition: opacity .25s ease, transform .25s ease;
+}
+.shield-badge svg { width: 17px; height: 17px; }
+.shield-badge b { font-weight: 400; color: var(--orange); min-width: 2.2ch; text-align: right; display: inline-block; }
+.shield-badge.on { opacity: 1; transform: none; }
+.inv-pop {
+  position: absolute; left: 0; right: 0; top: 40%; z-index: 3; text-align: center; pointer-events: none;
+  font-family: var(--font-title); font-size: 30px; color: var(--orange);
+  text-shadow: 0 2px 0 #FFF6EA, 0 0 10px rgba(255, 246, 234, .9);
+  opacity: 0;
+}
+.inv-pop.show { animation: invpop 1s ease-out forwards; }
+@keyframes invpop { 0% { opacity: 0; transform: scale(.6); } 25% { opacity: 1; transform: scale(1.08); } 45% { transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+
+/* 하단 아이템 칸 */
+.ibar {
+  position: absolute; z-index: 3; left: 16px; right: 16px; bottom: calc(var(--safe-b) + 14px);
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  touch-action: manipulation;
+}
+.item {
+  position: relative; height: 82px; border-radius: 20px; padding: 7px 4px 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: var(--ivory); color: var(--brown);
+  box-shadow: 0 3px 8px rgba(110, 63, 37, .07), inset 0 0 0 1.5px var(--line);
+  transition: opacity .2s ease, transform .12s ease, filter .2s ease;
+}
+.item:active { transform: scale(.96); }
+.item .ic { width: 30px; height: 30px; flex: none; }
+.item .nm { font-family: var(--font-title); font-size: 14.5px; line-height: 1.15; white-space: nowrap; }
+.item .pr { display: inline-flex; align-items: center; gap: 3px; font-family: var(--font-title); font-size: 13.5px; color: var(--orange); line-height: 1; }
+.item .pr svg.coin { width: 15px; height: 15px; }
+.item .done { display: none; font-size: 12.5px; color: var(--choco-soft); line-height: 1.1; }
+.item.poor { opacity: .5; }
+.item.locked { opacity: .55; filter: saturate(.75); }
+.item.used { opacity: .6; filter: saturate(.4); }
+.item.used .pr { display: none; }
+.item.used .done { display: block; }
+.item.busy .pr { visibility: hidden; }
+.item.busy::after {
+  content: ''; position: absolute; left: 50%; bottom: 9px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+  border: 2.2px solid var(--line); border-top-color: var(--orange); animation: spin .7s linear infinite;
+}
+.item.on { box-shadow: 0 3px 12px rgba(240, 138, 36, .25), inset 0 0 0 2.5px var(--orange); }
+.item.shake { animation: ishake .35s ease; }
+@keyframes ishake { 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 팝업 (결과 화면 카드와 같은 스타일) */
+.modal {
+  position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; padding: 22px;
+  background: rgba(246, 236, 221, .55); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s ease, visibility 0s linear .25s;
+}
+.modal.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .25s ease, visibility 0s; }
+.sheet {
+  position: relative; width: 100%; max-width: 360px; background: var(--ivory); border-radius: 28px; padding: 24px 20px 18px; text-align: center;
+  box-shadow: 0 12px 30px rgba(110, 63, 37, .16), inset 0 0 0 1.5px var(--line);
+  transform: translateY(10px) scale(.97); transition: transform .3s cubic-bezier(.3, 1.4, .5, 1);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.modal.on .sheet { transform: none; }
+.sheet .btn { flex: none; width: 100%; }
+.m-title { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: clamp(25px, 7.4vw, 30px); }
+.m-sub { margin: -4px 0 0; font-size: 17px; color: var(--choco); }
+.m-msg { margin: 0; min-height: 19px; font-size: 14px; color: var(--choco-soft); }
+.m-msg.warn { color: var(--orange); font-family: var(--font-title); font-size: 15px; }
+.rv-cm { margin: 4px 0 0; font-family: var(--font-title); font-size: clamp(42px, 13vw, 52px); line-height: 1; font-variant-numeric: tabular-nums; }
+.rv-cm small { font-size: .4em; }
+.rv-desc { margin: 0 0 6px; font-size: 14.5px; color: var(--choco-soft); }
+.rv-desc b { font-weight: 400; font-family: var(--font-title); color: var(--orange); }
+.rv-go { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.rv-go svg.hrt { width: 24px; height: 24px; }
+.rv-price { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 4px 10px 4px 6px; border-radius: 99px; background: rgba(255, 246, 234, .16); font-size: 17px; }
+.rv-go.poor { background: #B9A18C; }
+.rv-go.busy { opacity: .7; pointer-events: none; }
+.m-close { position: absolute; right: 10px; top: 10px; width: 40px; height: 40px; display: grid; place-items: center; }
+.m-close svg { width: 20px; height: 20px; fill: none; stroke: var(--choco-soft); stroke-width: 2.6; stroke-linecap: round; }
+.mc-have { margin: 2px 0 6px; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-title); font-size: 38px; color: var(--brown); line-height: 1; }
+.mc-have svg.coin { width: 34px; height: 34px; }
+.mc-ways { list-style: none; margin: 4px 0 0; padding: 12px 0 0; border-top: 1.5px dashed var(--line); display: flex; flex-direction: column; gap: 7px; font-size: 14.5px; color: var(--choco-soft); text-align: left; }
+.mc-ways li { display: flex; align-items: center; gap: 7px; }
+.mc-ways b { font-weight: 400; font-family: var(--font-title); color: var(--orange); }
+
+/* 결과 화면 코인 보상 */
+.res-coin {
+  display: flex; width: max-content; margin: 8px auto 0; align-items: center; gap: 5px; height: 30px; padding: 0 12px 0 8px; border-radius: 99px;
+  background: var(--ivory); box-shadow: inset 0 0 0 1.5px var(--line);
+  font-family: var(--font-title); font-size: 15px; color: var(--brown);
+  opacity: 0; transform: translateY(6px) scale(.9); visibility: hidden;
+}
+.res-coin.show { visibility: visible; animation: pop .45s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+
+/* 짧은 안내 */
+.toast {
+  position: absolute; z-index: 7; left: 50%; top: 46%; transform: translate(-50%, 8px);
+  padding: 11px 18px; border-radius: 16px; background: rgba(74, 43, 27, .9); color: #FFF6EA;
+  font-family: var(--font-title); font-size: 16px; white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity .2s ease, transform .2s ease;
+}
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
 .fader { position: absolute; inset: 0; z-index: 5; background: var(--cream); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
 .fader.on { opacity: 1; }
 
 @media (max-height: 640px) {
+  .item { height: 72px; }
+  .item .ic { width: 26px; height: 26px; }
   .card { min-height: 66px; }
   .card img { width: 54px; height: 54px; }
   .cards { gap: 8px; }
@@ -265,6 +407,43 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 </style>
 </head>
 <body>
+<!-- 아이콘 (코인·아이템) -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="g-coin" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#FFE08A"/><stop offset=".55" stop-color="#FDB740"/><stop offset="1" stop-color="#EE8A1E"/></radialGradient>
+    <radialGradient id="g-face" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FBEBD3"/></radialGradient>
+    <linearGradient id="g-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB054"/><stop offset="1" stop-color="#E9761A"/></linearGradient>
+    <radialGradient id="g-star" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFF0A8"/><stop offset=".5" stop-color="#FFCE45"/><stop offset="1" stop-color="#F29B1D"/></radialGradient>
+    <radialGradient id="g-heart" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#FF9C8C"/><stop offset=".55" stop-color="#F2615A"/><stop offset="1" stop-color="#D9423F"/></radialGradient>
+    <symbol id="ic-coin" viewBox="0 0 24 24">
+      <circle cx="12" cy="12.6" r="10.4" fill="#D97412" opacity=".35"/>
+      <circle cx="12" cy="12" r="10.4" fill="url(#g-coin)"/>
+      <circle cx="12" cy="12" r="7.3" fill="none" stroke="#FFF3CF" stroke-width="1.3" opacity=".8"/>
+      <path d="M12 8.1l1.15 2.35 2.6.35-1.9 1.8.47 2.55L12 13.9l-2.32 1.25.47-2.55-1.9-1.8 2.6-.35z" fill="#E88A1A" opacity=".75"/>
+      <ellipse cx="8.6" cy="7.4" rx="2.6" ry="1.5" fill="#fff" opacity=".55" transform="rotate(-28 8.6 7.4)"/>
+    </symbol>
+    <symbol id="ic-clock" viewBox="0 0 40 40">
+      <circle cx="9.5" cy="8.5" r="4.6" fill="url(#g-rim)"/><circle cx="30.5" cy="8.5" r="4.6" fill="url(#g-rim)"/>
+      <path d="M13 35l-2.2 3M27 35l2.2 3" stroke="#C8651A" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="20" cy="22.6" r="14.2" fill="#D2701A" opacity=".3"/>
+      <circle cx="20" cy="21.6" r="14.2" fill="url(#g-rim)"/>
+      <circle cx="20" cy="21.6" r="11" fill="url(#g-face)"/>
+      <path d="M20 14.6v7.4l4.6 3" stroke="#6E3F25" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="20" cy="22" r="1.7" fill="#6E3F25"/>
+      <ellipse cx="13.6" cy="13.4" rx="3.6" ry="1.8" fill="#fff" opacity=".6" transform="rotate(-35 13.6 13.4)"/>
+    </symbol>
+    <symbol id="ic-star" viewBox="0 0 40 40">
+      <path d="M20 4.6l4.7 9.9 10.8 1.3-8 7.4 2.1 10.7L20 28.6l-9.6 5.3 2.1-10.7-8-7.4 10.8-1.3z" fill="#D9861A" opacity=".3" transform="translate(0 1.2)"/>
+      <path d="M20 4.6l4.7 9.9 10.8 1.3-8 7.4 2.1 10.7L20 28.6l-9.6 5.3 2.1-10.7-8-7.4 10.8-1.3z" fill="url(#g-star)" stroke="#F0A12A" stroke-width="1.2" stroke-linejoin="round"/>
+      <ellipse cx="16" cy="14.6" rx="3.2" ry="1.7" fill="#fff" opacity=".65" transform="rotate(-30 16 14.6)"/>
+    </symbol>
+    <symbol id="ic-heart" viewBox="0 0 40 40">
+      <path d="M20 35S5 26 5 15.6C5 10.4 9 6.6 13.6 6.6c2.9 0 5.1 1.4 6.4 3.6 1.3-2.2 3.5-3.6 6.4-3.6C31 6.6 35 10.4 35 15.6 35 26 20 35 20 35z" fill="#C23A36" opacity=".28" transform="translate(0 1.4)"/>
+      <path d="M20 35S5 26 5 15.6C5 10.4 9 6.6 13.6 6.6c2.9 0 5.1 1.4 6.4 3.6 1.3-2.2 3.5-3.6 6.4-3.6C31 6.6 35 10.4 35 15.6 35 26 20 35 20 35z" fill="url(#g-heart)"/>
+      <ellipse cx="12.4" cy="13" rx="3.6" ry="2" fill="#fff" opacity=".6" transform="rotate(-35 12.4 13)"/>
+    </symbol>
+  </defs>
+</svg>
 <div id="app">
   <canvas id="gl"></canvas>
 
@@ -292,10 +471,13 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
       <button class="icon-btn" data-act="back" aria-label="뒤로가기">
         <svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" /></svg>
       </button>
-      <h2 class="bar-title">라면 선택</h2>
+      <h2 class="bar-title center">라면 선택</h2>
+      <div class="bar-right">
+      <button class="coin-pill" data-act="coins" aria-label="보유 코인, 눌러서 코인 충전"><svg class="coin"><use href="#ic-coin"/></svg><span class="coin-num" data-coins>0</span></button>
       <button class="icon-btn" data-act="rank" aria-label="전체 랭킹">
         <svg viewBox="0 0 24 24"><path d="M7.5 4.5h9v4.2a4.5 4.5 0 0 1-9 0z M7.5 6.2H4.8v1.1a3 3 0 0 0 3.1 3 M16.5 6.2h2.7v1.1a3 3 0 0 1-3.1 3 M12 13.2v3.6 M8.6 19.6h6.8 M9.8 19.6c0-1.6.9-2.8 2.2-2.8s2.2 1.2 2.2 2.8" /></svg>
       </button>
+      </div>
     </div>
     <p class="sub">도전할 라면을 골라보세요!</p>
     <div class="cards" id="cards"></div>
@@ -348,9 +530,38 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
   <section class="screen" id="s-play" aria-label="게임 플레이">
     <div class="score">
       <div class="score-num"><span id="score">0.0</span><small> cm</small></div>
-      <div class="timer" id="timer" aria-label="남은 시간">00:30</div>
+      <div class="timer-wrap"><div class="timer" id="timer" aria-label="남은 시간">00:30</div><span class="time-plus" id="time-plus">+10초</span></div>
+      <div class="shield-badge" id="shield-badge"><svg><use href="#ic-star"/></svg>무적 <b id="shield-sec">3.0</b>초</div>
     </div>
+    <div class="coin-pill play" id="play-coins" aria-label="보유 코인"><svg class="coin"><use href="#ic-coin"/></svg><span class="coin-num" data-coins>0</span></div>
     <div class="touch" id="touch"></div>
+    <div class="inv-pop" id="inv-pop">무적!</div>
+    <div class="ibar" id="ibar" role="group" aria-label="아이템">
+      <button class="item" data-item="time" aria-label="시간 추가 10초, 100코인">
+        <svg class="ic"><use href="#ic-clock"/></svg><span class="nm">+10초</span>
+        <span class="pr"><svg class="coin"><use href="#ic-coin"/></svg>100</span><span class="done">사용 완료</span>
+      </button>
+      <button class="item" data-item="shield" aria-label="무적 면발 3초, 150코인">
+        <svg class="ic"><use href="#ic-star"/></svg><span class="nm">무적 3초</span>
+        <span class="pr"><svg class="coin"><use href="#ic-coin"/></svg>150</span><span class="done">사용 완료</span>
+      </button>
+      <button class="item" data-item="revive" aria-label="부활, 200코인, 면발이 끊어지면 사용">
+        <svg class="ic"><use href="#ic-heart"/></svg><span class="nm">부활</span>
+        <span class="pr"><svg class="coin"><use href="#ic-coin"/></svg>200</span><span class="done">사용 완료</span>
+      </button>
+    </div>
+    <!-- 부활 팝업 -->
+    <div class="modal" id="m-revive" role="dialog" aria-modal="true" aria-labelledby="rv-title">
+      <div class="sheet">
+        <h3 class="m-title" id="rv-title">면발이 끊어졌어요!</h3>
+        <p class="m-sub">한 번 더 도전할까요?</p>
+        <p class="rv-cm"><span id="rv-cm">0.0</span><small> cm</small></p>
+        <p class="rv-desc">지금 길이 그대로 이어서 <b>5초</b> 더 뽑을 수 있어요</p>
+        <button class="btn primary rv-go" data-act="revive"><svg class="hrt"><use href="#ic-heart"/></svg>부활하기<span class="rv-price"><svg class="coin"><use href="#ic-coin"/></svg>200</span></button>
+        <button class="btn secondary" data-act="revive-no">결과 보기</button>
+        <p class="m-msg" id="rv-msg"></p>
+      </div>
+    </div>
   </section>
 
   <!-- SCREEN 04 결과 -->
@@ -358,6 +569,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
     <div class="res-head">
       <h2 class="res-title" id="res-title">면발이 끊어졌어요!</h2>
       <div class="record" id="res-record"><i></i>최고 기록 갱신!</div>
+      <div class="res-coin" id="res-coin"><svg class="coin"><use href="#ic-coin"/></svg><span>+<span id="res-coin-n">10</span> 코인 획득!</span></div>
     </div>
     <div class="flex1"></div>
     <div class="res-card">
@@ -374,6 +586,22 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
     </div>
   </section>
 
+  <!-- 코인 충전 -->
+  <div class="modal" id="m-coins" role="dialog" aria-modal="true" aria-labelledby="mc-title">
+    <div class="sheet">
+      <button class="m-close" data-act="coins-close" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h3 class="m-title" id="mc-title">코인 충전</h3>
+      <p class="mc-have"><svg class="coin"><use href="#ic-coin"/></svg><span class="coin-num" data-coins>0</span></p>
+      <button class="btn primary" data-act="ad" id="ad-btn">광고 보고 50코인 받기</button>
+      <p class="m-msg" id="ad-msg"></p>
+      <ul class="mc-ways">
+        <li><svg class="coin"><use href="#ic-coin"/></svg>게임을 끝까지 마치면 <b>+10</b></li>
+        <li><svg class="coin"><use href="#ic-coin"/></svg>처음 시작하면 환영 선물 <b>+100</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="fader" id="fader"></div>
 </div>
 
@@ -447,6 +675,24 @@ NG.CONFIG = {
     dangerPulseMs: [18, 34], // 위험 단계 진동 길이 (약 → 강)
     dangerInterval: [200, 80], // 위험 단계 진동 간격 (느림 → 빠름)
     snapPattern: [70],     // 끊김 진동
+  },
+
+  // 코인·아이템 (가격·보상은 firestore.rules 의 같은 이름 값과 함께 바꿔야 서버에서도 적용됩니다)
+  economy: {
+    items: {
+      time:   { price: 100, addSec: 10 },   // 시간 추가: 남은 시간 +10초 (한 판 1회)
+      shield: { price: 150, sec: 3 },       // 무적 면발: 3초 동안 끊어지지 않음 (한 판 1회)
+      revive: { price: 200, sec: 5 },       // 부활: 끊어진 뒤 기록 유지, 새 5초 (한 판 1회)
+    },
+    welcome: 100,        // 닉네임 설정(또는 업데이트 후 첫 접속) 시 1회
+    playReward: 10,      // 게임을 끝까지 마치면 (판 시작 후 5초 이상)
+    playMinMs: 5000,
+    playDailyCap: 200,   // 하루 게임 보상 한도
+    adReward: 50,        // 보상형 광고 1회
+    adDailyCap: 5,       // 하루 광고 보상 횟수
+    shieldTensionCap: 55,   // 무적 중 긴장도 상한(주의 단계까지만 떨림)
+    shieldEndTension: 12,   // 무적이 끝날 때 긴장도를 이 값 이하로 낮춤
+    reviveReconnectMs: 900, // 부활 시 면발이 다시 이어지는 연출 시간
   },
 
   // 결과 화면으로 넘어가기 전 연출 시간(ms)
@@ -540,7 +786,11 @@ NG.FIREBASE = {
  *   users/{uid}                     닉네임, 가입 날짜, 마지막 플레이 날짜
  *   nicknames/{소문자 닉네임}        { uid }  — 닉네임 중복 방지용
  *   sessions/{uid}                  이번 판 시작 정보(서버 시각) — 기록 검증용
- *   leaderboards/{라면}/entries/{uid} 라면별 최고 기록 1개 (bestMm = 0.1cm 단위 정수)
+ *   leaderboards/{라면}/entries/{uid} 라면별 최고 기록 1개 (bestMm = 0.1cm 단위 정수, items = 그 판에서 쓴 아이템)
+ *   leaderboards/{라면}/pure/{uid}    아이템을 쓰지 않은 판의 최고 기록 (추후 '아이템 미사용 랭킹'용)
+ *   wallets/{uid}                   보유 코인, 누적 획득·사용 코인, 하루 보상 한도
+ *   wallets/{uid}/tx/{txId}         코인 거래 기록 (환영 선물·게임 보상·광고 보상·아이템 구매)
+ *   config/economy                  운영 설정 (adsEnabled: 보상형 광고 코인 허용 여부, 콘솔에서만 수정)
  */
 (function () {
   const NG = window.NG;
@@ -564,7 +814,8 @@ NG.FIREBASE = {
   const docName = path => `${DB}/${path}`;
 
   // ---------- 로컬 저장 ----------
-  const K_AUTH = 'noodle.auth.v1', K_PROFILE = 'noodle.profile.v1', K_OBEST = 'noodle.onlineBest.v1';
+  const K_AUTH = 'noodle.auth.v1', K_PROFILE = 'noodle.profile.v1', K_OBEST = 'noodle.onlineBest.v1', K_PBEST = 'noodle.pureBest.v1';
+  const K_WALLET = 'noodle.wallet.v1', K_LWALLET = 'noodle.localWallet.v1';
   const mem = {};
   const ls = {
     get(k) { try { const v = window.localStorage.getItem(k); return v === null ? (mem[k] ?? null) : v; } catch (e) { return mem[k] ?? null; } },
@@ -611,6 +862,7 @@ NG.FIREBASE = {
     if (v === null) return { nullValue: null };
     if (typeof v === 'boolean') return { booleanValue: v };
     if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+    if (Array.isArray(v)) return { arrayValue: v.length ? { values: v.map(enc) } : {} };
     return { stringValue: String(v) };
   };
   const fields = o => { const f = {}; for (const k in o) f[k] = enc(o[k]); return f; };
@@ -621,6 +873,7 @@ NG.FIREBASE = {
     if ('doubleValue' in v) return v.doubleValue;
     if ('booleanValue' in v) return v.booleanValue;
     if ('timestampValue' in v) return v.timestampValue;
+    if ('arrayValue' in v) return (v.arrayValue.values || []).map(dec);
     return null;
   };
   const unpack = doc => { const o = {}; for (const k in (doc.fields || {})) o[k] = dec(doc.fields[k]); return o; };
@@ -665,8 +918,12 @@ NG.FIREBASE = {
     try { return unpack(await req(`${FS}/${docName(path)}`, { headers: a ? H(a) : {} })); }
     catch (e) { if (e.status === 404) return null; throw e; }
   }
-  async function commit(a, writes) {
-    return req(`${FS}/${DB}:commit`, { method: 'POST', headers: H(a), body: JSON.stringify({ writes }) });
+  let clockSkew = 0; // 서버 시각 - 기기 시각 (하루 한도 날짜 계산용)
+  async function commit(a, writes, timeoutMs) {
+    const r = await req(`${FS}/${DB}:commit`, { method: 'POST', headers: H(a), body: JSON.stringify({ writes }) }, timeoutMs);
+    const ct = r && Date.parse(r.commitTime);
+    if (ct) clockSkew = ct - Date.now();
+    return r;
   }
   const TS = (...paths) => paths.map(p => ({ fieldPath: p, setToServerValue: 'REQUEST_TIME' }));
 
@@ -674,6 +931,8 @@ NG.FIREBASE = {
   function profile() { return jget(K_PROFILE); }
   function onlineBest(id) { const o = jget(K_OBEST) || {}; return typeof o[id] === 'number' ? o[id] : null; }
   function setOnlineBest(id, mm) { const o = jget(K_OBEST) || {}; o[id] = mm; jset(K_OBEST, o); }
+  function pureBest(id) { const o = jget(K_PBEST) || {}; return typeof o[id] === 'number' ? o[id] : null; }
+  function setPureBest(id, mm) { const o = jget(K_PBEST) || {}; o[id] = mm; jset(K_PBEST, o); }
 
   async function nameTaken(key, uid) {
     const d = await getDoc('nicknames/' + encodeURIComponent(key));
@@ -707,6 +966,8 @@ NG.FIREBASE = {
         // 랭킹에 표시되는 닉네임도 함께 변경 (기록·순위는 그대로)
         const mine = await Promise.all(RAMEN_IDS.map(r => getDoc(`leaderboards/${r}/entries/${a.uid}`).then(d => d && r)));
         for (const r of mine) if (r) writes.push({ update: { name: docName(`leaderboards/${r}/entries/${a.uid}`), fields: fields({ nickname: name }) }, updateMask: { fieldPaths: ['nickname'] }, currentDocument: { exists: true } });
+        const minePure = await Promise.all(RAMEN_IDS.map(r => getDoc(`leaderboards/${r}/pure/${a.uid}`).then(d => d && r)));
+        for (const r of minePure) if (r) writes.push({ update: { name: docName(`leaderboards/${r}/pure/${a.uid}`), fields: fields({ nickname: name }) }, updateMask: { fieldPaths: ['nickname'] }, currentDocument: { exists: true } });
       }
       try { await commit(a, writes); }
       catch (e) {
@@ -723,18 +984,23 @@ NG.FIREBASE = {
   // ---------- 플레이 기록 ----------
   // 판 시작 시: 서버 시각으로 시작 정보를 남김 (기록 검증용) + 마지막 플레이 날짜 갱신
   let play = null;
+  let finishing = Promise.resolve(); // 이전 판의 보상·기록 등록이 끝난 뒤에 새 판을 시작
   function beginPlay(ramenId) {
     play = null;
     const p = profile();
-    if (!enabled || !p || p.uid === 'local') return;
     const playId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-    const cur = { ramenId, playId };
+    localPlayId = playId; localPlayAt = Date.now();
+    if (!enabled || !p || p.uid === 'local') return;
+    const cur = { ramenId, playId, startedAt: Date.now() };
+    const prev = finishing;
     cur.ready = (async () => {
+      await prev.catch(() => {});
       const a = await auth(false);
       await commit(a, [
         { update: { name: docName('sessions/' + a.uid), fields: fields({ ramen: ramenId, playId, used: false }) }, updateTransforms: TS('startedAt') },
         { update: { name: docName('users/' + a.uid), fields: {} }, updateMask: { fieldPaths: [] }, updateTransforms: TS('lastPlayedAt'), currentDocument: { exists: true } },
       ]);
+      cur.startedAt = Date.now(); // 서버에 판이 기록된 시각 (보상 최소 시간 계산용)
       return a;
     })();
     cur.ready.catch(() => {});
@@ -752,22 +1018,42 @@ NG.FIREBASE = {
     }
   }
 
-  // 판 종료 시: 온라인 최고 기록을 넘었을 때만 서버에 등록
-  async function finishPlay(ramenId, cm, durationMs) {
+  // 판 종료 시: (1) 게임 완료 보상 10코인 (2) 최고 기록을 넘었을 때만 서버에 등록
+  //   opts.items  : 이번 판에서 쓴 아이템 id 목록 (기록에 함께 저장)
+  //   opts.reward : 정상 종료 여부 (끊김 또는 시간 종료로 끝난 판)
+  // 결과: { submitted, reward(받은 코인) }
+  function finishPlay(ramenId, cm, durationMs, opts) {
     const cur = play; play = null;
+    const p = (async () => {
+      const o = opts || {};
+      const items = (o.items || []).filter(x => ITEM_IDS.includes(x));
+      let reward = 0;
+      if (o.reward !== false && durationMs >= 0) reward = await claimPlayReward(cur, ramenId).catch(() => 0);
+      const sub = await submitRecord(cur, ramenId, cm, durationMs, items);
+      return Object.assign({ reward }, sub);
+    })();
+    finishing = p.catch(() => {});
+    return p;
+  }
+  async function submitRecord(cur, ramenId, cm, durationMs, items) {
     if (!cur || cur.ramenId !== ramenId) return { submitted: false };
     const mm = Math.round(cm * 10);
-    const prev = onlineBest(ramenId);
-    if (mm <= 0 || (prev !== null && mm <= prev)) return { submitted: false };
+    const prev = onlineBest(ramenId), prevPure = pureBest(ramenId);
+    const overall = mm > 0 && (prev === null || mm > prev);
+    const pure = mm > 0 && !items.length && (prevPure === null || mm > prevPure);
+    if (!overall && !pure) return { submitted: false };
     const p = profile();
+    const maxDur = 30500 + (items.includes('time') ? 10000 : 0) + (items.includes('revive') ? 5000 : 0);
     try {
       const a = await cur.ready;
-      const path = `leaderboards/${ramenId}/entries/${a.uid}`;
-      await retry(() => commit(a, [
-        { update: { name: docName(path), fields: fields({ uid: a.uid, ramen: ramenId, nickname: p.nickname, bestMm: mm, playId: cur.playId, durationMs: Math.max(0, Math.min(30500, Math.round(durationMs))) }) }, updateTransforms: TS('achievedAt') },
-        { update: { name: docName('sessions/' + a.uid), fields: fields({ used: true }) }, updateMask: { fieldPaths: ['used'] }, currentDocument: { exists: true } },
-      ]));
-      setOnlineBest(ramenId, mm);
+      const data = { uid: a.uid, ramen: ramenId, nickname: p.nickname, bestMm: mm, playId: cur.playId, durationMs: Math.max(0, Math.min(maxDur, Math.round(durationMs))), items };
+      const writes = [];
+      if (overall) writes.push({ update: { name: docName(`leaderboards/${ramenId}/entries/${a.uid}`), fields: fields(data) }, updateTransforms: TS('achievedAt') });
+      if (pure) writes.push({ update: { name: docName(`leaderboards/${ramenId}/pure/${a.uid}`), fields: fields(data) }, updateTransforms: TS('achievedAt') });
+      writes.push({ update: { name: docName('sessions/' + a.uid), fields: fields({ used: true }) }, updateMask: { fieldPaths: ['used'] }, currentDocument: { exists: true } });
+      await retry(() => commit(a, writes));
+      if (overall) setOnlineBest(ramenId, mm);
+      if (pure) setPureBest(ramenId, mm);
       return { submitted: true };
     } catch (e) {
       // 서버보다 낮은 기록이었다면 서버 값을 다시 받아 둠
@@ -780,10 +1066,14 @@ NG.FIREBASE = {
   async function syncMine() {
     const p = profile();
     if (!enabled || !p || p.uid === 'local') return;
-    const res = await Promise.all(RAMEN_IDS.map(r => getDoc(`leaderboards/${r}/entries/${p.uid}`)));
-    const o = {};
-    RAMEN_IDS.forEach((r, i) => { if (res[i]) o[r] = res[i].bestMm; });
+    const [res, pres] = await Promise.all([
+      Promise.all(RAMEN_IDS.map(r => getDoc(`leaderboards/${r}/entries/${p.uid}`))),
+      Promise.all(RAMEN_IDS.map(r => getDoc(`leaderboards/${r}/pure/${p.uid}`))),
+    ]);
+    const o = {}, po = {};
+    RAMEN_IDS.forEach((r, i) => { if (res[i]) o[r] = res[i].bestMm; if (pres[i]) po[r] = pres[i].bestMm; });
     jset(K_OBEST, o);
+    jset(K_PBEST, po);
     return o;
   }
 
@@ -815,7 +1105,7 @@ NG.FIREBASE = {
       const seen = new Set(list.map(x => x.uid));
       list = list.concat(ties.filter(x => !seen.has(x.uid)));
     }
-    return list.sort(cmp).slice(0, 10).map((x, i) => ({ rank: i + 1, uid: x.uid, nickname: x.nickname, cm: x.bestMm / 10 }));
+    return list.sort(cmp).slice(0, 10).map((x, i) => ({ rank: i + 1, uid: x.uid, nickname: x.nickname, cm: x.bestMm / 10, items: Array.isArray(x.items) ? x.items : [] }));
   }
 
   async function myRank(ramenId) {
@@ -826,13 +1116,307 @@ NG.FIREBASE = {
     const [higher, ties] = await Promise.all([count(ramenId, fGt('bestMm', me.bestMm)), runQuery(ramenId, { where: fEq('bestMm', me.bestMm) })]);
     const before = ties.filter(x => x.uid !== me.uid && cmp(x, me) < 0).length;
     const o = jget(K_OBEST) || {}; o[ramenId] = me.bestMm; jset(K_OBEST, o);
-    return { rank: higher + before + 1, nickname: me.nickname, cm: me.bestMm / 10, uid: me.uid };
+    return { rank: higher + before + 1, nickname: me.nickname, cm: me.bestMm / 10, uid: me.uid, items: Array.isArray(me.items) ? me.items : [] };
   }
+
+
+  // ---------- 코인 지갑 ----------
+  // 서버(Firestore)의 wallets/{uid} 가 진짜 잔액입니다. 기기에는 화면 표시용 사본만 둡니다.
+  // 모든 코인 변동은 [지갑 변경 + 새 거래 기록] 두 쓰기를 한 번에(원자적으로) 보내고,
+  // 서버 규칙이 금액·한도·중복을 검사합니다. 거래 id가 정해져 있어 재시도해도 두 번 처리되지 않습니다.
+  const ITEM_IDS = ['time', 'shield', 'revive'];
+  const ECON = () => NG.CONFIG.economy;
+  const kstDay = ms => Math.floor((ms + 32400000) / 86400000);
+  const today = () => kstDay(Date.now() + clockSkew);
+  const W_FIELDS = ['coins', 'earned', 'spent', 'lastTx', 'day', 'dayPlay', 'dayAd'];
+  const listeners = [];
+  let wallet = null;
+  const isLocal = () => { const p = profile(); return !enabled || !p || p.uid === 'local'; };
+  function emit() { for (const f of listeners) { try { f(wallet); } catch (e) {} } }
+  function setWallet(w) {
+    wallet = w;
+    if (w && !isLocal()) jset(K_WALLET, w);
+    emit();
+  }
+  function onWallet(f) { listeners.push(f); }
+  function coins() { return wallet ? wallet.coins : null; }
+  function pick(o) { const w = {}; for (const k of W_FIELDS) w[k] = o[k]; return w; }
+
+  // 서버가 없을 때(개발용·오프라인 전용 설치): 이 기기에만 저장되는 지갑
+  function localWallet() {
+    let w = jget(K_LWALLET);
+    if (!w) { w = { coins: ECON().welcome, earned: ECON().welcome, spent: 0, lastTx: 'welcome', day: today(), dayPlay: 0, dayAd: 0, tx: [], local: true }; jset(K_LWALLET, w); w.welcomed = true; }
+    return w;
+  }
+  function localApply(txId, tx, next) {
+    const w = jget(K_LWALLET) || localWallet();
+    if ((w.tx || []).some(t => t.id === txId)) return { ok: true, dup: true };
+    const n = Object.assign(w, next(w), { lastTx: txId });
+    n.tx = (w.tx || []).concat([Object.assign({ id: txId, at: new Date().toISOString() }, tx)]).slice(-100);
+    jset(K_LWALLET, n);
+    setWallet(n);
+    return { ok: true };
+  }
+
+  // 지갑 불러오기. 없으면 환영 선물 100코인과 함께 만듦 (신규·기존 사용자 모두 최초 1회)
+  // 결과: { ok, welcomed }
+  let loadP = null;
+  function loadWallet() {
+    if (loadP) return loadP;
+    loadP = (async () => {
+      if (isLocal()) {
+        const fresh = !jget(K_LWALLET);
+        setWallet(localWallet());
+        return { ok: true, welcomed: fresh };
+      }
+      const p = profile();
+      const cached = jget(K_WALLET);
+      if (!wallet && cached && cached.uid === p.uid) setWallet(cached);
+      try {
+        const a = await auth(false);
+        let w = await getDoc('wallets/' + a.uid, a);
+        let welcomed = false;
+        if (!w) {
+          const init = { coins: ECON().welcome, earned: ECON().welcome, spent: 0, lastTx: 'welcome', day: today(), dayPlay: 0, dayAd: 0 };
+          try {
+            await commit(a, [
+              { update: { name: docName('wallets/' + a.uid), fields: fields(init) }, updateTransforms: TS('createdAt', 'updatedAt'), currentDocument: { exists: false } },
+              { update: { name: docName(`wallets/${a.uid}/tx/welcome`), fields: fields({ type: 'welcome', item: '', amount: ECON().welcome, playId: '', ramen: '' }) }, updateTransforms: TS('at'), currentDocument: { exists: false } },
+            ]);
+            welcomed = true;
+          } catch (e) { if (e.status === 0) throw e; }
+          w = await getDoc('wallets/' + a.uid, a);
+          if (!w) throw new NetError(500, 'NO_WALLET');
+        }
+        setWallet(Object.assign(pick(w), { uid: a.uid }));
+        return { ok: true, welcomed };
+      } catch (e) {
+        return { ok: false, error: e };
+      }
+    })();
+    loadP.catch(() => {}).then(() => { loadP = null; });
+    return loadP;
+  }
+
+  // 한 건의 코인 거래를 서버에 기록. next(지갑) → 바뀐 값
+  // 네트워크가 끊겨 성공 여부를 모르면, 거래 기록이 생겼는지 확인한 뒤에만 다시 보냄 → 중복 차감 없음
+  async function txCommit(a, txId, tx, next, timeoutMs) {
+    const txPathRel = `wallets/${a.uid}/tx/${encodeURIComponent(txId)}`;
+    const exists = () => getDoc(txPathRel, a).then(d => !!d);
+    let refreshed = false;
+    for (let i = 0; i < 4; i++) {
+      if (!wallet || wallet.uid !== a.uid) { const r = await loadWallet(); if (!r.ok) throw r.error || new NetError(0, 'NETWORK'); }
+      const n = Object.assign({}, pick(wallet), next(wallet), { lastTx: txId });
+      if (n.coins < 0) return { ok: false, reason: 'coins' };
+      try {
+        await commit(a, [
+          { update: { name: docName('wallets/' + a.uid), fields: fields(pick(n)) }, updateMask: { fieldPaths: W_FIELDS }, updateTransforms: TS('updatedAt'), currentDocument: { exists: true } },
+          { update: { name: docName(txPathRel), fields: fields(tx) }, updateTransforms: TS('at'), currentDocument: { exists: false } },
+        ], timeoutMs);
+        setWallet(Object.assign(n, { uid: a.uid }));
+        return { ok: true };
+      } catch (e) {
+        // 이미 처리된 거래(앞선 요청이 실제로는 성공)인지 확인
+        let done = false;
+        try { done = await exists(); } catch (e2) { if (i >= 2) throw e; await new Promise(r => setTimeout(r, 600 * (i + 1))); continue; }
+        if (done) { await loadWallet(); return { ok: true, dup: true }; }
+        if (e.status === 0) { if (i >= 2) throw e; await new Promise(r => setTimeout(r, 600 * (i + 1))); continue; }
+        // 서버가 거부: 기기의 잔액 사본이 오래됐을 수 있으니 한 번만 새로 받아 다시 시도
+        if (refreshed) return { ok: false, reason: 'denied', error: e };
+        refreshed = true;
+        const r = await loadWallet();
+        if (!r.ok) throw r.error || e;
+      }
+    }
+    throw new NetError(0, 'NETWORK');
+  }
+
+  // 아이템 구매 (지금 진행 중인 판에서만). 결과: { ok } | { ok:false, reason:'coins'|'used'|'noplay'|'network'|'denied' }
+  async function buyItem(item) {
+    const it = ECON().items[item];
+    if (!it) return { ok: false, reason: 'denied' };
+    if (wallet && wallet.coins < it.price) return { ok: false, reason: 'coins' };
+    if (isLocal()) {
+      const w = jget(K_LWALLET) || localWallet();
+      if (w.coins < it.price) return { ok: false, reason: 'coins' };
+      const pid = localPlayId || 'local';
+      return localApply(pid + '_' + item, { type: 'buy', item, amount: it.price, playId: pid }, o => ({ coins: o.coins - it.price, spent: o.spent + it.price }));
+    }
+    const cur = play;
+    if (!cur) return { ok: false, reason: 'noplay' };
+    try {
+      const a = await cur.ready;
+      const r = await txCommit(a, cur.playId + '_' + item, { type: 'buy', item, amount: it.price, playId: cur.playId, ramen: cur.ramenId },
+        o => ({ coins: o.coins - it.price, spent: o.spent + it.price }), 8000);
+      if (!r.ok && r.reason === 'denied' && wallet && wallet.coins < it.price) return { ok: false, reason: 'coins' };
+      return r;
+    } catch (e) {
+      return { ok: false, reason: 'network', error: e };
+    }
+  }
+
+  // 게임 완료 보상 (판 시작 후 5초 이상, 하루 한도 안에서)
+  async function claimPlayReward(cur, ramenId) {
+    const E = ECON();
+    if (isLocal()) {
+      const w = jget(K_LWALLET) || localWallet();
+      const d = today(), dp = w.day === d ? w.dayPlay : 0;
+      if (dp + E.playReward > E.playDailyCap || !localPlayId || Date.now() - localPlayAt < E.playMinMs) return 0;
+      const r = localApply(localPlayId + '_play', { type: 'play', amount: E.playReward, playId: localPlayId }, o => ({ coins: o.coins + E.playReward, earned: o.earned + E.playReward, day: d, dayPlay: dp + E.playReward, dayAd: o.day === d ? o.dayAd : 0 }));
+      return r.ok && !r.dup ? E.playReward : 0;
+    }
+    if (!cur || cur.ramenId !== ramenId) return 0;
+    if (Date.now() - cur.startedAt < E.playMinMs - 1500) return 0;
+    const a = await cur.ready;
+    if (!wallet || wallet.uid !== a.uid) await loadWallet();
+    const d = today(), same = wallet && wallet.day === d;
+    if (wallet && (same ? wallet.dayPlay : 0) + E.playReward > E.playDailyCap) return 0;
+    // 서버 시각 기준 5초가 지나도록 잠깐 기다림 (아주 짧은 판 직후)
+    const wait = E.playMinMs + 300 - (Date.now() - cur.startedAt);
+    if (wait > 0) await new Promise(r => setTimeout(r, wait));
+    const r = await txCommit(a, cur.playId + '_play', { type: 'play', item: '', amount: E.playReward, playId: cur.playId, ramen: ramenId }, o => {
+      const s = o.day === today();
+      return { coins: o.coins + E.playReward, earned: o.earned + E.playReward, day: today(), dayPlay: (s ? o.dayPlay : 0) + E.playReward, dayAd: s ? o.dayAd : 0 };
+    });
+    return r.ok && !r.dup ? E.playReward : 0;
+  }
+
+  // 보상형 광고 시청 완료 후 호출. 결과: { ok, coins } | { ok:false, reason:'cap'|'disabled'|'network' }
+  function adsLeft() {
+    if (!wallet) return ECON().adDailyCap;
+    return Math.max(0, ECON().adDailyCap - (wallet.day === today() ? wallet.dayAd : 0));
+  }
+  async function claimAdReward() {
+    const E = ECON();
+    if (adsLeft() <= 0) return { ok: false, reason: 'cap' };
+    const txId = 'ad_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    const next = o => { const s = o.day === today(); return { coins: o.coins + E.adReward, earned: o.earned + E.adReward, day: today(), dayAd: (s ? o.dayAd : 0) + 1, dayPlay: s ? o.dayPlay : 0 }; };
+    if (isLocal()) { localApply(txId, { type: 'ad', amount: E.adReward }, next); return { ok: true }; }
+    try {
+      const a = await auth(false);
+      const r = await txCommit(a, txId, { type: 'ad', item: '', amount: E.adReward, playId: '', ramen: '' }, next);
+      return r.ok ? r : { ok: false, reason: 'disabled' };
+    } catch (e) { return { ok: false, reason: 'network' }; }
+  }
+
+  // 내 코인 거래 기록 (최근 순)
+  async function history(limit) {
+    if (isLocal()) return ((jget(K_LWALLET) || {}).tx || []).slice().reverse().slice(0, limit || 50);
+    const a = await auth(false);
+    const rows = await req(`${FS}/${DB}/wallets/${a.uid}:runQuery`, {
+      method: 'POST', headers: H(a),
+      body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'tx' }], orderBy: [{ field: { fieldPath: 'at' }, direction: 'DESCENDING' }], limit: limit || 50 } }),
+    });
+    return (rows || []).filter(r => r.document).map(r => Object.assign({ id: decodeURIComponent(r.document.name.split('/').pop()) }, unpack(r.document)));
+  }
+
+  // 서버가 없을 때 판 구분용
+  let localPlayId = null, localPlayAt = 0;
 
   NG.Online = {
     enabled, RAMEN_IDS, checkName, profile, saveNickname,
     beginPlay, finishPlay, syncMine, top10, myRank,
+    ITEM_IDS, loadWallet, onWallet, coins, buyItem, claimAdReward, adsLeft, history,
+    get wallet() { return wallet; },
+    get local() { return isLocal(); },
     get uid() { const p = profile(); return p && p.uid; },
+  };
+})();
+
+</script>
+<script>
+/*
+ * 보상형 광고 설정
+ * ------------------------------------------------------------
+ * 지금은 광고 서비스가 연결되어 있지 않습니다(provider: '').
+ * 이 상태에서는 '광고 보고 50코인 받기' 버튼이 "준비 중"으로 표시되고, 가짜 광고는 재생하지 않습니다.
+ *
+ * 연결 방법은 README.md 의 "보상형 광고 연결" 항목을 참고하세요. 요약:
+ *   1) Google AdSense 가입 → H5 게임 광고(Ad Placement API) 사용 승인
+ *   2) 아래 provider 를 'h5' 로, client 에 'ca-pub-XXXXXXXXXXXXXXXX' 입력
+ *   3) Firebase 콘솔 > Firestore > config 컬렉션 > economy 문서에 adsEnabled: true (boolean) 추가
+ *      (이 값이 없으면 서버 규칙이 광고 코인 지급을 거부합니다)
+ */
+window.NG = window.NG || {};
+
+NG.ADS = {
+  provider: '',            // '' = 연결 안 됨, 'h5' = Google H5 게임 광고(AdSense Ad Placement API)
+  h5: {
+    client: '',            // AdSense 게시자 ID, 예: 'ca-pub-1234567890123456'
+    testMode: true,        // 승인 전 테스트: 실제 광고 대신 Google 테스트 광고 (수익 없음)
+  },
+};
+
+</script>
+<script>
+/*
+ * 보상형 광고 — 광고 서비스와 게임 사이의 연결 부분
+ * ------------------------------------------------------------
+ * 게임 코드는 NG.Ads.showRewarded() 만 부릅니다. 결과:
+ *   'rewarded'    광고를 끝까지 봄 → 이때만 코인 지급
+ *   'dismissed'   중간에 닫음 → 지급 없음
+ *   'unavailable' 지금 보여줄 광고가 없음 / 연결 안 됨
+ * 다른 광고 서비스(예: 앱으로 감싼 뒤 AdMob)를 쓰려면 providers 에 같은 모양의 함수를 추가하세요.
+ * 게임 플레이 중에는 절대 호출하지 않습니다(사용자가 충전 팝업에서 직접 누를 때만).
+ */
+(function () {
+  const NG = window.NG;
+  const cfg = NG.ADS || {};
+
+  const providers = {
+    // Google H5 Games Ads (AdSense Ad Placement API)
+    // https://developers.google.com/ad-placement/apis
+    h5: {
+      _loaded: null,
+      ready() { return !!(cfg.h5 && cfg.h5.client); },
+      load() {
+        if (this._loaded) return this._loaded;
+        this._loaded = new Promise((resolve) => {
+          window.adsbygoogle = window.adsbygoogle || [];
+          window.adBreak = window.adConfig = function (o) { window.adsbygoogle.push(o); };
+          const s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(cfg.h5.client);
+          s.crossOrigin = 'anonymous';
+          if (cfg.h5.testMode) s.setAttribute('data-adbreak-test', 'on');
+          s.onload = () => resolve(true);
+          s.onerror = () => resolve(false);
+          document.head.appendChild(s);
+          window.adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+        });
+        return this._loaded;
+      },
+      async show() {
+        if (!(await this.load())) return 'unavailable';
+        return new Promise((resolve) => {
+          let result = null, done = false;
+          const finish = r => { if (!done) { done = true; resolve(r); } };
+          window.adBreak({
+            type: 'reward',
+            name: 'coin_reward',
+            beforeAd() { NG.Sound && NG.Sound.suspend && NG.Sound.suspend(); },
+            afterAd() { NG.Sound && NG.Sound.resume && NG.Sound.resume(); },
+            beforeReward(showAdFn) { showAdFn(); },     // 사용자가 이미 버튼을 눌렀으므로 바로 재생
+            adViewed() { result = 'rewarded'; },        // 끝까지 시청
+            adDismissed() { result = 'dismissed'; },    // 중간에 닫음
+            adBreakDone(info) {
+              finish(result || (info && info.breakStatus === 'viewed' ? 'rewarded' : (info && info.breakStatus === 'dismissed' ? 'dismissed' : 'unavailable')));
+            },
+          });
+          setTimeout(() => finish(result || 'unavailable'), 120000);
+        });
+      },
+    },
+  };
+
+  const p = providers[cfg.provider];
+  NG.Ads = {
+    get available() { return !!(p && p.ready()); },
+    preload() { if (p && p.ready() && p.load) p.load(); },
+    async showRewarded() {
+      if (!p || !p.ready()) return 'unavailable';
+      try { return await p.show(); } catch (e) { return 'unavailable'; }
+    },
   };
 })();
 
@@ -954,6 +1538,26 @@ NG.FIREBASE = {
         const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
         const g = c.createGain(); this._env(g, t + i * 0.09, 0.008, 0.2, 0.22);
         o.connect(g); g.connect(this.master); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.35);
+      });
+    },
+    // 아이템 사용 (짧고 밝은 두 음)
+    item() {
+      if (!this.ctx) return;
+      const c = this.ctx, t = c.currentTime;
+      [880, 1175].forEach((f, i) => {
+        const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+        const g = c.createGain(); this._env(g, t + i * 0.07, 0.006, 0.14, 0.16);
+        o.connect(g); g.connect(this.master); o.start(t + i * 0.07); o.stop(t + i * 0.07 + 0.26);
+      });
+    },
+    // 코인 획득
+    coin() {
+      if (!this.ctx) return;
+      const c = this.ctx, t = c.currentTime;
+      [1319, 1760].forEach((f, i) => {
+        const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+        const g = c.createGain(); this._env(g, t + i * 0.06, 0.004, 0.12, 0.14);
+        o.connect(g); g.connect(this.master); o.start(t + i * 0.06); o.stop(t + i * 0.06 + 0.22);
       });
     },
     // 시간 종료
@@ -1654,7 +2258,7 @@ NG.FIREBASE = {
 
   const REGIONS = {
     onboard: { top: 0.33, bottom: 0.76 },
-    play:    { top: 0.19, bottom: 0.965 },
+    play:    { top: 0.19, bottom: 0.965 },  // 아래쪽은 아이템 칸 위치에 맞춰 playBottom 으로 조정
     result:  { top: 0.21, bottom: 0.55 },
   };
 
@@ -1703,6 +2307,7 @@ NG.FIREBASE = {
       this.splash = new NG.Splash(this.world);
       this.steam = new M.Steam(9);
       this.world.add(this.steam.group);
+      this._buildShieldFx();
 
       // 상태
       this.mode = 'onboard';
@@ -1715,6 +2320,8 @@ NG.FIREBASE = {
       this.tip = new V3(); this.base = new V3(); this.bottom = new V3();
       this.camState = null;
       this.active = true;
+      this.shield = 0;          // 무적 효과 세기 0~1
+      this.playBottom = null;   // 플레이 화면에서 라면이 내려올 수 있는 아래 경계(화면 비율)
 
       this.setRamen(NG.RAMEN[0]);
       this.resize();
@@ -1750,6 +2357,78 @@ NG.FIREBASE = {
       this.recoil = 0; this.recoilV = 0;
       this.snapped = false;
       this.camState = null;
+    }
+
+    // 부활: 끊어진 면발을 지우고 그릇에서 다시 이어 올림 (높이는 game 이 0 → 원래 길이로 올림)
+    reconnect() {
+      this.noodle.reset();
+      this.splash.clear();
+      this.height = 0; this.tension = 0; this.visTension = 0;
+      this.recoil = 0; this.recoilV = 0;
+      this.snapped = false;
+      this.reviveFx = 1;
+    }
+
+    // 무적 효과: 면발 주변에 작은 별 몇 개 + 젓가락 끝 은은한 오렌지 빛 (과하지 않게)
+    _buildShieldFx() {
+      const tex = (draw) => {
+        const c = document.createElement('canvas'); c.width = c.height = 64;
+        draw(c.getContext('2d'));
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+      };
+      const starTex = tex(g => {
+        g.translate(32, 32);
+        g.beginPath();
+        for (let i = 0; i < 8; i++) { const r = i % 2 ? 7 : 28, a = i * Math.PI / 4 - Math.PI / 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+        g.closePath();
+        const gr = g.createRadialGradient(0, 0, 2, 0, 0, 28); gr.addColorStop(0, '#FFF6D8'); gr.addColorStop(0.5, '#FFD15C'); gr.addColorStop(1, '#F5A623');
+        g.fillStyle = gr; g.fill();
+      });
+      const glowTex = tex(g => {
+        const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        gr.addColorStop(0, 'rgba(255,190,90,0.9)'); gr.addColorStop(0.45, 'rgba(250,150,50,0.35)'); gr.addColorStop(1, 'rgba(240,138,36,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+      });
+      this.fx = new THREE.Group();
+      this.fx.visible = false;
+      this.sparks = [];
+      for (let i = 0; i < 6; i++) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, transparent: true, depthWrite: false }));
+        sp.userData = { f: (i + 0.5) / 6, ph: i * 1.7, side: i % 2 ? 1 : -1 };
+        this.sparks.push(sp); this.fx.add(sp);
+      }
+      this.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, opacity: 0 }));
+      this.fx.add(this.glow);
+      this.world.add(this.fx);
+      this.reviveFx = 0;
+      this._emis = new THREE.Color('#FF9A2E');
+    }
+
+    _updateShieldFx(dt, t) {
+      this.reviveFx = Math.max(0, this.reviveFx - dt / 1.1);
+      const k = Math.max(this.shield, this.reviveFx * 0.8);
+      const mat = this.noodle.mat;
+      // 면발 색을 아주 조금 밝게
+      mat.emissive.copy(this._emis);
+      mat.emissiveIntensity = 0.16 * k;
+      this.fx.visible = k > 0.01;
+      if (!this.fx.visible) return;
+      const B = this.bottom, T = this.tip;
+      const span = Math.max(0.3, T.y - B.y);
+      const sc = this.camState ? Math.min(2, Math.max(1, this.camState.d / 9)) : 1;
+      for (const sp of this.sparks) {
+        const u = sp.userData;
+        const f = (u.f + t * 0.12) % 1;
+        sp.position.set(B.x + (T.x - B.x) * f + u.side * (0.12 + 0.05 * Math.sin(t * 3 + u.ph)) * sc, B.y + span * f, B.z + (T.z - B.z) * f + 0.08);
+        const tw = 0.55 + 0.45 * Math.sin(t * 7 + u.ph);
+        const s = 0.1 * sc * tw * k;
+        sp.scale.set(s, s, s);
+        sp.material.opacity = Math.min(1, k * 1.2) * (0.5 + 0.5 * tw);
+      }
+      this.glow.position.set(T.x, T.y + 0.05, T.z + 0.1);
+      const gs = 0.75 * sc * (0.9 + 0.1 * Math.sin(t * 5));
+      this.glow.scale.set(gs, gs, gs);
+      this.glow.material.opacity = 0.55 * this.shield;
     }
 
     // 면발 끊기
@@ -1824,6 +2503,7 @@ NG.FIREBASE = {
       } else {
         this.noodle.updateSnap(dt, this.tip, radiusScale);
       }
+      this._updateShieldFx(dt, t);
       this.splash.update(dt);
       this.steam.update(dt);
       this.updateCamera(dt);
@@ -1832,7 +2512,8 @@ NG.FIREBASE = {
 
     updateCamera(dt) {
       // 닉네임 화면: 화면 안의 작은 영역(customRegion)에 라면을 작게 배치
-      const region = (this.mode === 'nick' && this.customRegion) || REGIONS[this.mode] || REGIONS.play;
+      let region = (this.mode === 'nick' && this.customRegion) || REGIONS[this.mode] || REGIONS.play;
+      if (this.mode === 'play' && this.playBottom) region = { top: REGIONS.play.top, bottom: Math.min(REGIONS.play.bottom, this.playBottom) };
       const fov = this.camera.fov * Math.PI / 180, tn = Math.tan(fov / 2);
       const aspect = this.camera.aspect;
       let maxY = Math.max(this.tip.y + 0.5, B.rimY + 0.75);
@@ -1919,7 +2600,7 @@ NG.FIREBASE = {
     constructor(stage, surface, hooks) {
       this.stage = stage;
       this.surface = surface;   // 터치를 받는 요소
-      this.hooks = hooks;       // { onScore(cm), onTime(remainSec), onEnd(result) }
+      this.hooks = hooks;       // { onScore(cm), onTime(remainSec), onEnd(result), canRevive(), onDown(info), onShield(sec), onItems() }
       this.state = 'idle';
       this.gen = 0;
       this._bind();
@@ -1955,12 +2636,78 @@ NG.FIREBASE = {
       this.slurpAcc = 0;
       this.hapticT = 0;
       this.wobblePhase = Math.random() * Math.PI * 2;
+      // 아이템 (한 판마다 초기화)
+      this.limit = C.timeLimit;  // 이번 구간의 제한 시간(초): 기본 30, 시간 추가 +10, 부활 후 새 5초
+      this.phase = 'main';       // 'main' | 'revive'
+      this.mainElapsed = 0;      // 부활 전까지 플레이한 시간
+      this.used = { time: false, shield: false, revive: false };
+      this.pending = { time: false, shield: false };  // 구매 확인 중
+      this.shieldT = 0;
+      this.reviveT = 0;
+      this.stage.shield = 0;
       this.stage.setRamen(ramen);
       this.stage.setMode('play');
       this.hooks.onScore(0);
-      this.hooks.onTime && this.hooks.onTime(C.timeLimit);
+      this.hooks.onTime && this.hooks.onTime(this.limit);
       NG.Sound.setTremble(0);
+      this._items();
     }
+
+    _items() { this.hooks.onItems && this.hooks.onItems(); }
+
+    // ---------- 아이템 ----------
+    // 지금 이 아이템을 살 수 있는 상태인지 (코인 제외)
+    canUse(id) {
+      if (this.used[id] || this.pending[id]) return false;
+      if (id === 'revive') return this.state === 'down';
+      if (this.state !== 'ready' && this.state !== 'playing') return false;
+      if (id === 'time') return this.phase === 'main' && (this.state === 'ready' || this.elapsed < this.limit);
+      return true;
+    }
+    // 구매 요청 중 표시: 시간 추가는 그 사이 시간이 다 돼도 끝내지 않고 기다리고,
+    // 무적은 그 사이 면발이 끊어지지 않게 붙잡아 둠 → 결제됐는데 효과를 못 받는 일이 없음
+    setPending(id, on) { if (id in this.pending) { this.pending[id] = on; this._items(); } }
+    // 결제 성공 후 효과 적용. 적용했으면 true
+    apply(id) {
+      const E = C.economy.items;
+      if (id === 'time') {
+        this.pending.time = false;
+        if (this.used.time || this.phase !== 'main' || (this.state !== 'ready' && this.state !== 'playing')) return false;
+        this.used.time = true;
+        this.limit += E.time.addSec;
+      } else if (id === 'shield') {
+        this.pending.shield = false;
+        if (this.used.shield || (this.state !== 'ready' && this.state !== 'playing' && this.state !== 'reviving')) return false;
+        this.used.shield = true;
+        this.shieldT = E.shield.sec;
+        this.hooks.onShield && this.hooks.onShield(this.shieldT, true);
+      } else return false;
+      this._items();
+      return true;
+    }
+    // 부활: 기록(길이)은 그대로, 면발을 다시 잇고 새 5초
+    revive() {
+      if (this.state !== 'down' || this.used.revive) return false;
+      this.used.revive = true;
+      this.mainElapsed += Math.min(this.elapsed, this.limit);
+      this.phase = 'revive';
+      this.elapsed = 0;
+      this.limit = C.economy.items.revive.sec;
+      this.tension = 0; this.speed = 0; this.prevSpeed = 0; this.accel = 0; this.upAccum = 0;
+      this.pointerId = null;
+      this.reviveT = 0;
+      this.state = 'reviving';
+      this.stage.reconnect();
+      this.hooks.onTime && this.hooks.onTime(this.limit);
+      this._items();
+      return true;
+    }
+    // 부활하지 않고 결과 보기
+    giveUp() {
+      if (this.state !== 'down') return;
+      this._finish('snap', 0);
+    }
+    usedItems() { return Object.keys(this.used).filter(k => this.used[k]); }
 
     _h() { return this.surface.clientHeight || window.innerHeight || 1; }
 
@@ -2008,6 +2755,17 @@ NG.FIREBASE = {
     }
 
     update(dt) {
+      if (this.state === 'reviving') {
+        // 면발이 다시 이어지는 연출 → 끝나면 바로 새 5초 시작
+        const D = C.economy.reviveReconnectMs / 1000;
+        this.reviveT += dt;
+        const k = Math.min(1, this.reviveT / D), e = 1 - Math.pow(1 - k, 3);
+        this.stage.height = this.length * C.worldPerCm * e;
+        this.stage.tension = 0;
+        this._shieldTick(dt);
+        if (k >= 1) this.state = 'playing';
+        return;
+      }
       if (this.state !== 'ready' && this.state !== 'playing') return;
       const d = this.diff;
       const H = this._h();
@@ -2040,14 +2798,30 @@ NG.FIREBASE = {
           this.tension = Math.max(0, Math.min(C.stages.snap, this.tension + dT * h));
         }
       }
+      // 무적: 끊어짐 판정을 끄고 긴장도를 '주의' 단계까지만 허용
+      if (this.shieldT > 0 || this.pending.shield) this.tension = Math.min(this.tension, C.economy.shieldTensionCap);
+      this._shieldTick(dt);
       this.stage.tension = this.tension;
       this.stage.height = this.length * C.worldPerCm;
 
-      if (this.hooks.onTime) this.hooks.onTime(Math.max(0, C.timeLimit - this.elapsed));
+      if (this.hooks.onTime) this.hooks.onTime(Math.max(0, this.limit - this.elapsed));
       this._feedback(dt);
 
       if (this.tension >= C.stages.snap) return this._end('snap');
-      if (this.state === 'playing' && this.elapsed >= C.timeLimit) return this._end('timeup');
+      // 시간 추가 결제를 확인하는 중이면 잠깐 기다림
+      if (this.state === 'playing' && this.elapsed >= this.limit && !this.pending.time) return this._end('timeup');
+    }
+
+    _shieldTick(dt) {
+      if (this.shieldT <= 0) { this.stage.shield = 0; return; }
+      this.shieldT = Math.max(0, this.shieldT - dt);
+      this.stage.shield = Math.min(1, this.shieldT / 0.4, (C.economy.items.shield.sec - this.shieldT) / 0.25 + 0.2);
+      if (this.shieldT === 0) {
+        // 무적 종료: 쌓인 긴장도를 안전한 수준으로 낮춰 바로 끊기지 않게
+        this.tension = Math.min(this.tension, C.economy.shieldEndTension);
+        this.stage.shield = 0;
+      }
+      this.hooks.onShield && this.hooks.onShield(this.shieldT, false);
     }
 
     _feedback(dt) {
@@ -2078,8 +2852,6 @@ NG.FIREBASE = {
     _end(reason) {
       this.state = 'ending';
       this.pointerId = null;
-      const gen = this.gen;
-      const cm = Math.floor(this.length * 10) / 10;
       NG.Sound.setTremble(0);
       if (reason === 'snap') {
         this.stage.snap();
@@ -2090,16 +2862,39 @@ NG.FIREBASE = {
         this.stage.tension = 0;
         NG.Sound.timeup();
       }
+      // 면발이 끊어졌고 부활을 아직 안 썼다면: 끊어지는 연출 뒤 일시 정지하고 부활 여부를 물음
+      if (reason === 'snap' && !this.used.revive && this.hooks.canRevive && this.hooks.canRevive()) {
+        const gen = this.gen;
+        this.state = 'down';
+        this.shieldT = 0; this.stage.shield = 0;
+        this._items();
+        setTimeout(() => {
+          if (gen !== this.gen || this.state !== 'down') return;
+          this.hooks.onDown && this.hooks.onDown({ cm: Math.floor(this.length * 10) / 10 });
+        }, C.snapToResultDelay);
+        return;
+      }
+      this._finish(reason, reason === 'snap' ? C.snapToResultDelay : C.timeUpToResultDelay);
+    }
+
+    _finish(reason, delay) {
+      this.state = 'ending';
+      this.shieldT = 0; this.stage.shield = 0;
+      this._items();
+      const gen = this.gen;
+      const cm = Math.floor(this.length * 10) / 10;
       const isRecord = NG.Store.submit(this.ramen.id, cm);
       const best = NG.Store.best(this.ramen.id);
+      const durationMs = Math.round((this.mainElapsed + Math.min(this.elapsed, this.limit)) * 1000);
+      const items = this.usedItems();
       setTimeout(() => {
         if (gen !== this.gen) return;        // 그 사이 재시작된 경우 무시
         this.state = 'ended';
-        this.hooks.onEnd({ reason, cm, best, isRecord, ramen: this.ramen, durationMs: Math.round(Math.min(this.elapsed, C.timeLimit) * 1000) });
-      }, reason === 'snap' ? C.snapToResultDelay : C.timeUpToResultDelay);
+        this.hooks.onEnd({ reason, cm, best, isRecord, ramen: this.ramen, durationMs, items });
+      }, delay);
     }
 
-    cancel() { this.gen++; this.state = 'idle'; this.pointerId = null; NG.Sound.setTremble(0); }
+    cancel() { this.gen++; this.state = 'idle'; this.pointerId = null; this.shieldT = 0; this.stage.shield = 0; NG.Sound.setTremble(0); }
   }
   NG.Game = Game;
 })();
@@ -2133,6 +2928,12 @@ NG.FIREBASE = {
   const game = new NG.Game(stage, $('#touch'), {
     onScore(cm) { $('#score').textContent = (Math.floor(cm * 10) / 10).toFixed(1); },
     onTime(remain) {
+      // 시간 추가: 숫자가 자연스럽게 10초 올라가도록 잠깐 이전 값에서 따라 올라감
+      if (timeTween) {
+        const k = Math.min(1, (performance.now() - timeTween.t0) / 650);
+        remain -= timeTween.add * (1 - (1 - Math.pow(1 - k, 3)));
+        if (k >= 1) timeTween = null;
+      }
       const s = Math.ceil(remain - 1e-6);
       const txt = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
       const el = $('#timer');
@@ -2140,16 +2941,35 @@ NG.FIREBASE = {
       el.classList.toggle('low', remain <= 5);
     },
     onEnd(res) {
+      closeModal('m-revive');
       showResult(res);
-      // 온라인 랭킹: 서버 기록보다 높을 때만 등록 (결과 화면과 무관하게 뒤에서 처리)
-      ON.finishPlay(res.ramen.id, res.cm, res.durationMs).then(r => { if (r.submitted) rankCache = {}; });
+      // 게임 완료 보상 + 온라인 랭킹(서버 기록보다 높을 때만 등록, 사용 아이템 함께 저장) — 결과 화면과 무관하게 뒤에서 처리
+      const shownAt = resultSeq;
+      ON.finishPlay(res.ramen.id, res.cm, res.durationMs, { items: res.items, reward: true }).then(r => {
+        if (r.submitted) rankCache = {};
+        if (r.reward > 0 && current === 'result' && shownAt === resultSeq) {
+          $('#res-coin-n').textContent = r.reward;
+          $('#res-coin').classList.add('show');
+          NG.Sound.coin();
+        }
+      });
     },
+    onItems() { renderItems(); },
+    onShield(sec, started) {
+      $('#shield-sec').textContent = sec.toFixed(1);
+      $('#shield-badge').classList.toggle('on', sec > 0);
+      if (started) { pop('#inv-pop'); }
+    },
+    // 면발이 끊겼을 때 부활 팝업을 띄울지 (지갑 정보가 있어야 함)
+    canRevive() { return current === 'play' && !!ON.wallet; },
+    onDown(info) { openRevive(info); },
   });
   NG.game = game;
 
   function show(name) {
     if (current === name) return;
     current = name;
+    if (name !== 'select') closeModal('m-coins');
     for (const k in screens) screens[k].classList.toggle('on', k === name);
     canvas.classList.toggle('hide', name === 'select' || name === 'rank');
     if (name === 'onboard' || name === 'play' || name === 'result' || name === 'nick') stage.setMode(name);
@@ -2303,6 +3123,11 @@ NG.FIREBASE = {
     if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
   const loadingHTML = '<div class="rk-state"><div class="rk-dots"><i></i><i></i><i></i></div>랭킹을 불러오는 중…</div>';
+  // 아이템을 사용한 기록 옆 작은 표시
+  const ITEM_IC = { time: 'ic-clock', shield: 'ic-star', revive: 'ic-heart' };
+  const ITEM_NM = { time: '시간 추가', shield: '무적 면발', revive: '부활' };
+  const itemMarks = items => (items && items.length)
+    ? `<span class="rk-items" aria-label="사용 아이템: ${items.map(i => ITEM_NM[i]).join(', ')}">${items.filter(i => ITEM_IC[i]).map(i => `<svg><use href="#${ITEM_IC[i]}"/></svg>`).join('')}</span>` : '';
   function renderList(data) {
     const box = $('#rk-list');
     if (data === 'loading') { box.innerHTML = loadingHTML; return; }
@@ -2314,7 +3139,7 @@ NG.FIREBASE = {
     const me = ON.uid;
     box.innerHTML = data.top.map(x => `<div class="rk-row${x.rank <= 3 ? ' top' : ''}${x.uid === me ? ' me' : ''}">
       <span class="rk-rank">${x.rank <= 3 ? medal(x.rank) : x.rank}</span>
-      <span class="rk-name">${esc(x.nickname)}</span>
+      <span class="rk-name">${esc(x.nickname)}</span>${itemMarks(x.items)}
       <span class="rk-cm">${x.cm.toFixed(1)}<small> cm</small></span></div>`).join('');
     box.scrollTop = 0;
   }
@@ -2386,21 +3211,214 @@ NG.FIREBASE = {
   }
   function openSelect() {
     game.cancel();
+    closeModal('m-revive');
     renderCards();
     show('select');
+    loadCoins();
   }
 
   // ---------- 플레이 ----------
   function startGame() {
     fadeTo(() => {
-      game.start(selected);
+      closeModal('m-revive');
+      itemBusy = {};
+      timeTween = null;
+      $('#shield-badge').classList.remove('on');
       ON.beginPlay(selected.id);
+      game.start(selected);
       show('play');
+      placePlay();
     });
   }
 
+  // ---------- 코인 ----------
+  let shownCoins = null, coinAnim = 0;
+  function paintCoins(v) { document.querySelectorAll('[data-coins]').forEach(el => { el.textContent = v === null ? '–' : v.toLocaleString('ko-KR'); }); }
+  function renderCoins() {
+    const v = ON.coins();
+    if (v === shownCoins) return;
+    const from = shownCoins;
+    shownCoins = v;
+    cancelAnimationFrame(coinAnim);
+    if (from === null || v === null) { paintCoins(v); renderItems(); return; }
+    // 숫자가 부드럽게 바뀌는 애니메이션
+    document.querySelectorAll('[data-coins]').forEach(el => { el.classList.remove('up', 'down'); void el.offsetWidth; el.classList.add(v > from ? 'up' : 'down'); });
+    const t0 = performance.now();
+    const step = now => {
+      const k = Math.min(1, (now - t0) / 450);
+      paintCoins(Math.round(from + (v - from) * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) coinAnim = requestAnimationFrame(step);
+    };
+    coinAnim = requestAnimationFrame(step);
+    renderItems();
+  }
+  ON.onWallet(renderCoins);
+  function loadCoins() {
+    return ON.loadWallet().then(r => {
+      renderCoins();
+      if (r.ok && r.welcomed) setTimeout(() => toast('🎁 환영 선물 100코인을 받았어요!', 2600), 500);
+      return r;
+    });
+  }
+
+  let toastT = 0;
+  function toast(msg, ms) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => el.classList.remove('on'), ms || 1500);
+  }
+  function pop(sel) { const el = $(sel); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
+  function openModal(id) { $('#' + id).classList.add('on'); }
+  function closeModal(id) { $('#' + id).classList.remove('on'); }
+
+  // ---------- 아이템 ----------
+  const ITEMS = NG.CONFIG.economy.items;
+  let itemBusy = {}, timeTween = null;
+  function renderItems() {
+    const coins = ON.coins();
+    document.querySelectorAll('#ibar .item').forEach(b => {
+      const id = b.dataset.item, used = game.used && game.used[id];
+      const locked = id === 'revive' && !used && game.state !== 'down';
+      b.classList.toggle('used', !!used);
+      b.classList.toggle('busy', !!itemBusy[id]);
+      b.classList.toggle('locked', locked);
+      b.classList.toggle('poor', !used && !locked && (coins === null || coins < ITEMS[id].price));
+      b.classList.toggle('on', id === 'shield' && game.shieldT > 0);
+      b.setAttribute('aria-disabled', used || locked ? 'true' : 'false');
+    });
+    const rv = $('.rv-go');
+    if (rv) { rv.classList.toggle('poor', coins === null || coins < ITEMS.revive.price); rv.classList.toggle('busy', !!itemBusy.revive); }
+  }
+  function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+
+  async function useItem(id, btn) {
+    if (current !== 'play' || itemBusy[id]) return;
+    if (game.used[id]) { toast('이번 판에서 이미 사용했어요'); return; }
+    if (id === 'revive') { toast('면발이 끊어지면 쓸 수 있어요'); return; }
+    if (!game.canUse(id)) return;
+    // 드래그 중에는 구매하지 않음 (실수 방지)
+    if (game.pointerId !== null) return;
+    const coins = ON.coins();
+    if (coins === null) { toast('코인 정보를 불러오는 중이에요'); loadCoins(); return; }
+    if (coins < ITEMS[id].price) { shake(btn); toast('코인이 부족해요!'); return; }
+    const gen = game.gen;
+    itemBusy[id] = true;
+    game.setPending(id, true);
+    renderItems();
+    const r = await ON.buyItem(id);
+    itemBusy[id] = false;
+    if (gen !== game.gen) { renderItems(); return; } // 그 사이 다른 판이 시작됨
+    if (r.ok) {
+      game.apply(id);
+      NG.Sound.item();
+      if (id === 'time') {
+        timeTween = { t0: performance.now(), add: ITEMS.time.addSec };
+        pop('#time-plus');
+        const tm = $('#timer'); tm.classList.remove('bump'); void tm.offsetWidth; tm.classList.add('bump');
+      }
+    } else {
+      game.setPending(id, false);
+      if (r.reason === 'coins') { shake(btn); toast('코인이 부족해요!'); }
+      else toast('연결이 불안정해요. 코인은 그대로예요');
+    }
+    renderItems();
+  }
+  const ibar = $('#ibar');
+  // 아이템 칸을 누를 때 면발(드래그 영역)로 터치가 전달되지 않게
+  ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove'].forEach(ev => ibar.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
+  ibar.addEventListener('click', e => {
+    const b = e.target.closest('.item');
+    if (!b) return;
+    NG.Sound.unlock();
+    useItem(b.dataset.item, b);
+  });
+
+  // 플레이 화면: 라면이 아이템 칸을 넘지 않도록 3D 구도의 아래 경계를 맞춤
+  function placePlay() {
+    const app = $('#app').getBoundingClientRect(), r = ibar.getBoundingClientRect();
+    if (!app.height || !r.height) return;
+    stage.playBottom = (r.top - app.top - 6) / app.height;
+  }
+
+  // ---------- 부활 ----------
+  function openRevive(info) {
+    $('#rv-cm').textContent = info.cm.toFixed(1);
+    $('#rv-msg').textContent = ''; $('#rv-msg').classList.remove('warn');
+    renderItems();
+    openModal('m-revive');
+  }
+  async function doRevive() {
+    if (game.state !== 'down' || itemBusy.revive) return;
+    const msg = $('#rv-msg');
+    const coins = ON.coins();
+    if (coins === null || coins < ITEMS.revive.price) {
+      msg.textContent = '코인이 부족해요!'; msg.classList.add('warn'); shake($('.rv-go'));
+      return;
+    }
+    itemBusy.revive = true; renderItems();
+    msg.textContent = '부활 준비 중…'; msg.classList.remove('warn');
+    const gen = game.gen;
+    const r = await ON.buyItem('revive');
+    itemBusy.revive = false;
+    if (gen !== game.gen || game.state !== 'down') { renderItems(); return; }
+    if (r.ok) {
+      closeModal('m-revive');
+      game.revive();
+      NG.Sound.record();
+      toast('❤️ 부활! 5초 더!', 1300);
+    } else {
+      msg.textContent = r.reason === 'coins' ? '코인이 부족해요!' : '연결이 불안정해요. 다시 눌러 주세요 (코인은 그대로예요)';
+      msg.classList.add('warn');
+    }
+    renderItems();
+  }
+
+  // ---------- 코인 충전 (라면 선택 화면) ----------
+  function renderCharge(msg, warn) {
+    const btn = $('#ad-btn'), m = $('#ad-msg');
+    const left = ON.adsLeft();
+    if (!NG.Ads.available) {
+      btn.disabled = true; btn.textContent = '광고 보고 50코인 받기';
+      m.textContent = msg || '광고 보상은 준비 중이에요. 조금만 기다려 주세요!';
+    } else if (left <= 0) {
+      btn.disabled = true; btn.textContent = '오늘은 모두 받았어요';
+      m.textContent = msg || '광고 보상은 내일 다시 받을 수 있어요';
+    } else {
+      btn.disabled = !!adBusy; btn.textContent = adBusy ? '광고를 불러오는 중…' : '광고 보고 50코인 받기';
+      m.textContent = msg || `오늘 ${left}번 더 받을 수 있어요`;
+    }
+    m.classList.toggle('warn', !!warn);
+  }
+  let adBusy = false;
+  function openCharge() {
+    if (current !== 'select') return;
+    NG.Ads.preload();
+    renderCharge();
+    openModal('m-coins');
+    loadCoins().then(() => renderCharge());
+  }
+  async function watchAd() {
+    if (adBusy || !NG.Ads.available || ON.adsLeft() <= 0) return;
+    adBusy = true; renderCharge();
+    const res = await NG.Ads.showRewarded();
+    if (res === 'rewarded') {
+      const r = await ON.claimAdReward();
+      adBusy = false;
+      if (r.ok) { NG.Sound.coin(); renderCharge('+50코인을 받았어요!'); }
+      else renderCharge(r.reason === 'cap' ? '오늘 받을 수 있는 횟수를 다 썼어요' : '코인 지급에 실패했어요. 잠시 후 다시 시도해 주세요', true);
+    } else {
+      adBusy = false;
+      renderCharge(res === 'dismissed' ? '광고를 끝까지 봐야 코인을 받을 수 있어요' : '지금은 볼 수 있는 광고가 없어요', true);
+    }
+  }
+
   // ---------- 결과 ----------
+  let resultSeq = 0;
   function showResult(r) {
+    resultSeq++;
+    $('#res-coin').classList.remove('show');
     $('#res-title').textContent = r.reason === 'snap' ? '면발이 끊어졌어요!' : '시간 종료!';
     $('#res-cm').textContent = r.cm.toFixed(1);
     $('#res-name').textContent = r.ramen.name;
@@ -2431,6 +3449,11 @@ NG.FIREBASE = {
     else if (act === 'nick-edit') openNick('edit');
     else if (act === 'nick-back') { if (nickMode === 'edit') openRank(rankRamen); }
     else if (act === 'nick-go') submitNick();
+    else if (act === 'coins') openCharge();
+    else if (act === 'coins-close') closeModal('m-coins');
+    else if (act === 'ad') watchAd();
+    else if (act === 'revive') doRevive();
+    else if (act === 'revive-no') { closeModal('m-revive'); game.giveUp(); }
   });
 
   // ---------- 루프 ----------
@@ -2461,7 +3484,7 @@ NG.FIREBASE = {
   });
   window.addEventListener('pagehide', () => game.pauseForBackground());
 
-  const onResize = () => { stage.resize(); if (current === 'nick') placeNickArt(); };
+  const onResize = () => { stage.resize(); if (current === 'nick') placeNickArt(); placePlay(); };
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', () => setTimeout(onResize, 200));
   // 더블탭/핀치 확대 방지

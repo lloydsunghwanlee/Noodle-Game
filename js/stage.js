@@ -9,7 +9,7 @@
 
   const REGIONS = {
     onboard: { top: 0.33, bottom: 0.76 },
-    play:    { top: 0.19, bottom: 0.965 },
+    play:    { top: 0.19, bottom: 0.965 },  // 아래쪽은 아이템 칸 위치에 맞춰 playBottom 으로 조정
     result:  { top: 0.21, bottom: 0.55 },
   };
 
@@ -58,6 +58,7 @@
       this.splash = new NG.Splash(this.world);
       this.steam = new M.Steam(9);
       this.world.add(this.steam.group);
+      this._buildShieldFx();
 
       // 상태
       this.mode = 'onboard';
@@ -70,6 +71,8 @@
       this.tip = new V3(); this.base = new V3(); this.bottom = new V3();
       this.camState = null;
       this.active = true;
+      this.shield = 0;          // 무적 효과 세기 0~1
+      this.playBottom = null;   // 플레이 화면에서 라면이 내려올 수 있는 아래 경계(화면 비율)
 
       this.setRamen(NG.RAMEN[0]);
       this.resize();
@@ -105,6 +108,78 @@
       this.recoil = 0; this.recoilV = 0;
       this.snapped = false;
       this.camState = null;
+    }
+
+    // 부활: 끊어진 면발을 지우고 그릇에서 다시 이어 올림 (높이는 game 이 0 → 원래 길이로 올림)
+    reconnect() {
+      this.noodle.reset();
+      this.splash.clear();
+      this.height = 0; this.tension = 0; this.visTension = 0;
+      this.recoil = 0; this.recoilV = 0;
+      this.snapped = false;
+      this.reviveFx = 1;
+    }
+
+    // 무적 효과: 면발 주변에 작은 별 몇 개 + 젓가락 끝 은은한 오렌지 빛 (과하지 않게)
+    _buildShieldFx() {
+      const tex = (draw) => {
+        const c = document.createElement('canvas'); c.width = c.height = 64;
+        draw(c.getContext('2d'));
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+      };
+      const starTex = tex(g => {
+        g.translate(32, 32);
+        g.beginPath();
+        for (let i = 0; i < 8; i++) { const r = i % 2 ? 7 : 28, a = i * Math.PI / 4 - Math.PI / 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+        g.closePath();
+        const gr = g.createRadialGradient(0, 0, 2, 0, 0, 28); gr.addColorStop(0, '#FFF6D8'); gr.addColorStop(0.5, '#FFD15C'); gr.addColorStop(1, '#F5A623');
+        g.fillStyle = gr; g.fill();
+      });
+      const glowTex = tex(g => {
+        const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        gr.addColorStop(0, 'rgba(255,190,90,0.9)'); gr.addColorStop(0.45, 'rgba(250,150,50,0.35)'); gr.addColorStop(1, 'rgba(240,138,36,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+      });
+      this.fx = new THREE.Group();
+      this.fx.visible = false;
+      this.sparks = [];
+      for (let i = 0; i < 6; i++) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, transparent: true, depthWrite: false }));
+        sp.userData = { f: (i + 0.5) / 6, ph: i * 1.7, side: i % 2 ? 1 : -1 };
+        this.sparks.push(sp); this.fx.add(sp);
+      }
+      this.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, opacity: 0 }));
+      this.fx.add(this.glow);
+      this.world.add(this.fx);
+      this.reviveFx = 0;
+      this._emis = new THREE.Color('#FF9A2E');
+    }
+
+    _updateShieldFx(dt, t) {
+      this.reviveFx = Math.max(0, this.reviveFx - dt / 1.1);
+      const k = Math.max(this.shield, this.reviveFx * 0.8);
+      const mat = this.noodle.mat;
+      // 면발 색을 아주 조금 밝게
+      mat.emissive.copy(this._emis);
+      mat.emissiveIntensity = 0.16 * k;
+      this.fx.visible = k > 0.01;
+      if (!this.fx.visible) return;
+      const B = this.bottom, T = this.tip;
+      const span = Math.max(0.3, T.y - B.y);
+      const sc = this.camState ? Math.min(2, Math.max(1, this.camState.d / 9)) : 1;
+      for (const sp of this.sparks) {
+        const u = sp.userData;
+        const f = (u.f + t * 0.12) % 1;
+        sp.position.set(B.x + (T.x - B.x) * f + u.side * (0.12 + 0.05 * Math.sin(t * 3 + u.ph)) * sc, B.y + span * f, B.z + (T.z - B.z) * f + 0.08);
+        const tw = 0.55 + 0.45 * Math.sin(t * 7 + u.ph);
+        const s = 0.1 * sc * tw * k;
+        sp.scale.set(s, s, s);
+        sp.material.opacity = Math.min(1, k * 1.2) * (0.5 + 0.5 * tw);
+      }
+      this.glow.position.set(T.x, T.y + 0.05, T.z + 0.1);
+      const gs = 0.75 * sc * (0.9 + 0.1 * Math.sin(t * 5));
+      this.glow.scale.set(gs, gs, gs);
+      this.glow.material.opacity = 0.55 * this.shield;
     }
 
     // 면발 끊기
@@ -179,6 +254,7 @@
       } else {
         this.noodle.updateSnap(dt, this.tip, radiusScale);
       }
+      this._updateShieldFx(dt, t);
       this.splash.update(dt);
       this.steam.update(dt);
       this.updateCamera(dt);
@@ -187,7 +263,8 @@
 
     updateCamera(dt) {
       // 닉네임 화면: 화면 안의 작은 영역(customRegion)에 라면을 작게 배치
-      const region = (this.mode === 'nick' && this.customRegion) || REGIONS[this.mode] || REGIONS.play;
+      let region = (this.mode === 'nick' && this.customRegion) || REGIONS[this.mode] || REGIONS.play;
+      if (this.mode === 'play' && this.playBottom) region = { top: REGIONS.play.top, bottom: Math.min(REGIONS.play.bottom, this.playBottom) };
       const fov = this.camera.fov * Math.PI / 180, tn = Math.tan(fov / 2);
       const aspect = this.camera.aspect;
       let maxY = Math.max(this.tip.y + 0.5, B.rimY + 0.75);
