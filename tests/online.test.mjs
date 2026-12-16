@@ -6,6 +6,7 @@ import vm from 'vm';
 import assert from 'assert/strict';
 
 const SRC = fs.readFileSync(new URL('../js/online.js', import.meta.url), 'utf8');
+const CFG = fs.readFileSync(new URL('../js/config.js', import.meta.url), 'utf8');
 const PROJECT = 'demo-noodle';
 const FS = `http://127.0.0.1:8080/v1/projects/${PROJECT}/databases/(default)/documents`;
 
@@ -15,8 +16,11 @@ function client() {
     NG: { FIREBASE: {} },
     localStorage: { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
   };
-  const ctx = vm.createContext({ window: win, location: { search: '?emu=1', hostname: '127.0.0.1' }, fetch, URLSearchParams, AbortController, setTimeout, clearTimeout, console, Date, Math, JSON, Promise });
+  const ctx = vm.createContext({ location: { search: '?emu=1', hostname: '127.0.0.1' }, fetch, URLSearchParams, AbortController, setTimeout, clearTimeout, console, Date, Math, JSON, Promise });
+  Object.assign(ctx, win); ctx.window = ctx;
+  vm.runInContext(CFG, ctx);
   vm.runInContext(SRC, ctx);
+  win.NG = ctx.NG;
   const O = win.NG.Online;
   O._store = store;
   O._auth = () => JSON.parse(store.get('noodle.auth.v1'));
@@ -111,7 +115,7 @@ await t('라면별 랭킹 분리', async () => {
   assert.equal((await Bc.finishPlay('bulldak', 12.4, 4400)).submitted, true);
   same((await A.top10('bulldak')).map(x => x.nickname), ['Ramen_Kim']);
   assert.equal((await A.myRank('bulldak')), null);
-  same((await Bc.myRank('bulldak')), { rank: 1, nickname: 'Ramen_Kim', cm: 12.4, uid: Bc.uid });
+  same((await Bc.myRank('bulldak')), { rank: 1, nickname: 'Ramen_Kim', cm: 12.4, uid: Bc.uid, items: [] });
 });
 
 await t('동점이면 먼저 달성한 사람이 위', async () => {
@@ -140,7 +144,7 @@ await t('TOP 10 밖에서도 내 순위 확인 (12명)', async () => {
   assert.equal(top.length, 10);
   assert.equal(top[0].nickname, 'player10');
   assert.ok(!top.some(x => x.uid === C.uid));
-  same(await C.myRank('spicy'), { rank: 12, nickname: '씨엔', cm: 10.5, uid: C.uid });
+  same(await C.myRank('spicy'), { rank: 12, nickname: '씨엔', cm: 10.5, uid: C.uid, items: [] });
 });
 
 await t('닉네임 변경: uid·기록·순위 유지, 이전 닉네임 반납', async () => {
@@ -246,6 +250,191 @@ await t('사용자 정보: 가입 날짜·마지막 플레이 날짜 저장', as
   const d = (await raw('GET', `/users/${A.uid}`, a.idToken)).body.fields;
   assert.ok(d.createdAt.timestampValue && d.lastPlayedAt.timestampValue);
   assert.ok(d.lastPlayedAt.timestampValue > d.createdAt.timestampValue);
+});
+
+
+// ---------- 코인·아이템 ----------
+const getW = async (O) => { const a = O._auth(); const r = await raw('GET', `/wallets/${a.uid}`, a.idToken); return r.status === 200 ? Object.fromEntries(Object.entries(r.body.fields).map(([k, v]) => [k, v.integerValue !== undefined ? Number(v.integerValue) : (v.stringValue ?? v.timestampValue)])) : null; };
+const kday = () => Math.floor((Date.now() + 32400000) / 86400000);
+// 지갑 직접 변경 (부정 요청 시험용)
+function walletWrite(a, w, txId, tx) {
+  const wf = {}; for (const k of ['coins', 'earned', 'spent', 'day', 'dayPlay', 'dayAd']) wf[k] = I(w[k]);
+  wf.lastTx = S(txId);
+  const tf = { type: S(tx.type), item: S(tx.item || ''), amount: I(tx.amount), playId: S(tx.playId || ''), ramen: S(tx.ramen || '') };
+  const writes = [{ update: { name: `${DB}/wallets/${a.uid}`, fields: wf }, updateMask: { fieldPaths: Object.keys(wf) }, updateTransforms: TS('updatedAt') }];
+  if (!tx.skipTx) writes.push({ update: { name: `${DB}/wallets/${a.uid}/tx/${txId}`, fields: tf }, updateTransforms: TS('at') });
+  return commit(a.idToken, writes);
+}
+const P = { time: 100, shield: 150, revive: 200 };
+const W = client(), X = client();
+
+await t('신규 사용자: 닉네임 설정 후 환영 코인 100 (1회만)', async () => {
+  same(await W.saveNickname('코인왕'), { ok: true });
+  const r = await W.loadWallet();
+  assert.equal(r.ok, true); assert.equal(r.welcomed, true);
+  assert.equal(W.coins(), 100);
+  const r2 = await W.loadWallet();
+  assert.equal(r2.welcomed, false); assert.equal(W.coins(), 100);
+  const w = await getW(W);
+  assert.equal(w.coins, 100); assert.equal(w.earned, 100); assert.equal(w.spent, 0);
+  const h = await W.history();
+  same(h.map(x => [x.id, x.type, x.amount]), [['welcome', 'welcome', 100]]);
+});
+
+await t('기존 사용자(코인 업데이트 전 가입)도 첫 접속 때 100코인', async () => {
+  // A 는 위에서 닉네임·기록을 가진 사용자, 지갑은 아직 없음
+  assert.equal(await getW(A), null);
+  assert.equal((await A.loadWallet()).welcomed, true);
+  assert.equal(A.coins(), 100);
+});
+
+await t('규칙: 닉네임 없는 계정·금액 조작한 지갑 만들기 거부', async () => {
+  const a = X._auth ? null : null;
+  // 닉네임 없이 익명 계정만 있는 경우
+  const su = await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"returnSecureToken":true}' }).then(r => r.json());
+  const n = { uid: su.localId, idToken: su.idToken };
+  const mk = (who, coins) => commit(who.idToken, [
+    { update: { name: `${DB}/wallets/${who.uid}`, fields: { coins: I(coins), earned: I(coins), spent: I(0), lastTx: S('welcome'), day: I(kday()), dayPlay: I(0), dayAd: I(0) } }, updateTransforms: TS('createdAt', 'updatedAt') },
+    { update: { name: `${DB}/wallets/${who.uid}/tx/welcome`, fields: { type: S('welcome'), item: S(''), amount: I(coins), playId: S(''), ramen: S('') } }, updateTransforms: TS('at') },
+  ]);
+  assert.equal((await mk(n, 100)).status, 403);
+  same(await X.saveNickname('엑스맨'), { ok: true });
+  assert.equal((await mk(X._auth(), 99999)).status, 403);
+  assert.equal((await mk(X._auth(), 100)).status, 200);
+  // 두 번째 환영 선물 불가
+  assert.equal((await mk(X._auth(), 100)).status, 403);
+});
+
+await t('남의 지갑·거래 기록은 읽기·쓰기 불가', async () => {
+  const x = X._auth();
+  assert.equal((await raw('GET', `/wallets/${W.uid}`, x.idToken)).status, 403);
+  assert.equal((await raw('GET', `/wallets/${W.uid}/tx/welcome`, x.idToken)).status, 403);
+  assert.equal((await walletWrite(Object.assign({}, x, { uid: W.uid }), { coins: 0, earned: 100, spent: 100, day: kday(), dayPlay: 0, dayAd: 0 }, 'zz_time', { type: 'buy', item: 'time', amount: 100 })).status, 403);
+  assert.equal((await getW(W)).coins, 100);
+});
+
+await t('판 진행 중 시간 추가 구매: 100 차감, 같은 판 재구매 불가, 코인 부족 시 차단', async () => {
+  W.beginPlay('basic'); await sleep(1300);
+  same(await W.buyItem('time'), { ok: true });
+  assert.equal(W.coins(), 0);
+  assert.equal((await getW(W)).coins, 0);
+  // 코인 부족
+  const r = await W.buyItem('shield');
+  assert.equal(r.ok, false); assert.equal(r.reason, 'coins');
+  assert.equal((await getW(W)).coins, 0);
+});
+
+await t('규칙: 마이너스 코인·거래 기록 없는 차감·가격 조작·같은 판 중복 구매 거부', async () => {
+  const x = X._auth();
+  X.beginPlay('basic'); await sleep(1300);
+  const sess = (await raw('GET', `/sessions/${x.uid}`, x.idToken)).body.fields;
+  const pid = sess.playId.stringValue;
+  const base = await getW(X); // 100
+  // 가격보다 적게 차감
+  assert.equal((await walletWrite(x, { ...base, coins: base.coins - 1, spent: 1 }, pid + '_shield', { type: 'buy', item: 'shield', amount: 1, playId: pid, ramen: 'basic' })).status, 403);
+  // 잔액보다 큰 구매(마이너스)
+  assert.equal((await walletWrite(x, { ...base, coins: -50, spent: 150 }, pid + '_shield', { type: 'buy', item: 'shield', amount: 150, playId: pid, ramen: 'basic' })).status, 403);
+  // 거래 기록 없이 코인만 변경
+  assert.equal((await walletWrite(x, { ...base, coins: 5000 }, 'free', { type: 'play', amount: 4900, skipTx: true })).status, 403);
+  // 지금 판이 아닌 판 id로 구매
+  assert.equal((await walletWrite(x, { ...base, coins: 0, spent: 100 }, 'oldplay123_time', { type: 'buy', item: 'time', amount: 100, playId: 'oldplay123', ramen: 'basic' })).status, 403);
+  // 정상 구매 → 같은 거래 다시 보내기(중복 결제) 거부
+  assert.equal((await walletWrite(x, { ...base, coins: 0, spent: 100 }, pid + '_time', { type: 'buy', item: 'time', amount: 100, playId: pid, ramen: 'basic' })).status, 200);
+  assert.equal((await walletWrite(x, { ...base, coins: -100, spent: 200 }, pid + '_time', { type: 'buy', item: 'time', amount: 100, playId: pid, ramen: 'basic' })).status, 403);
+  assert.equal((await getW(X)).coins, 0);
+  // 거래 기록 수정·삭제 불가
+  assert.equal((await commit(x.idToken, [{ delete: `${DB}/wallets/${x.uid}/tx/${pid}_time` }])).status, 403);
+});
+
+await t('게임 완료 보상 10코인 (5초 이상), 같은 판 두 번 불가, 너무 짧은 판은 없음', async () => {
+  // W 의 판(시간 추가 사용)은 이미 진행 중 → 5초 후 종료
+  await sleep(4200);
+  const r = await W.finishPlay('basic', 50.5, 5000, { items: ['time'], reward: true });
+  assert.equal(r.reward, 10); assert.equal(r.submitted, true);
+  assert.equal(W.coins(), 10);
+  const w = await getW(W);
+  assert.equal(w.coins, 10); assert.equal(w.earned, 110); assert.equal(w.spent, 100); assert.equal(w.dayPlay, 10);
+  // 짧은 판(1.3초): 보상 없음
+  await sleep(1100);
+  W.beginPlay('basic'); await sleep(1300);
+  assert.equal((await W.finishPlay('basic', 1, 1000, { reward: true })).reward, 0);
+  assert.equal((await getW(W)).coins, 10);
+});
+
+await t('아이템 사용 기록이 랭킹 데이터에 저장, 아이템 미사용 기록은 별도 보관', async () => {
+  const a = W._auth();
+  const e = (await raw('GET', `/leaderboards/basic/entries/${a.uid}`)).body.fields;
+  same(e.items.arrayValue.values.map(v => v.stringValue), ['time']);
+  // 바로 앞의 짧은 판(아이템 없음, 1.0cm)은 아이템 미사용 기록으로만 남음
+  assert.equal(Number((await raw('GET', `/leaderboards/basic/pure/${a.uid}`)).body.fields.bestMm.integerValue), 10);
+  const top = await W.top10('basic');
+  same(top.find(x => x.uid === a.uid).items, ['time']);
+  // 아이템 없이 더 낮은 기록 → 전체 최고는 그대로, 아이템 미사용 최고만 등록
+  await sleep(1100);
+  W.beginPlay('basic'); await sleep(1500);
+  assert.equal((await W.finishPlay('basic', 20.0, 1400, { items: [] })).submitted, true);
+  assert.equal(Number((await raw('GET', `/leaderboards/basic/entries/${a.uid}`)).body.fields.bestMm.integerValue), 505);
+  const pe = (await raw('GET', `/leaderboards/basic/pure/${a.uid}`)).body.fields;
+  assert.equal(Number(pe.bestMm.integerValue), 200);
+  same(pe.items.arrayValue.values || [], []);
+});
+
+await t('규칙: 기록의 아이템 목록은 실제 구매와 일치해야 하고, 시간 추가가 있어야 40초 기록 가능', async () => {
+  const x = X._auth();
+  // X 의 판: 위에서 시간 추가를 정상 구매함 (세션 유지 중)
+  const pid = (await raw('GET', `/sessions/${x.uid}`, x.idToken)).body.fields.playId.stringValue;
+  await sleep(1500);
+  const arr = l => ({ arrayValue: l.length ? { values: l.map(S) } : {} });
+  const sub = (items, dur, mm = 300) => submit(x, 'basic', pid, mm, dur, { nickname: '엑스맨', fields: { items: arr(items) } });
+  assert.equal((await sub([], 3000)).status, 403);                 // 산 아이템 숨김
+  assert.equal((await sub(['time', 'shield'], 3000)).status, 403); // 안 산 아이템 주장
+  assert.equal((await sub(['time'], 3000)).status, 200);
+  // 시간 추가 없이 30초 넘는 기록 거부 (다른 사용자 Bc)
+  const b = Bc._auth();
+  await sleep(1100);
+  assert.equal((await startSession(b, 'jjajang', 'playid-0100')).status, 200);
+  await sleep(1200);
+  assert.equal((await submit(b, 'jjajang', 'playid-0100', 100, 36000, { fields: { items: arr([]) } })).status, 403);
+});
+
+await t('규칙: 하루 게임 보상 한도·광고 보상(관리자 설정 전 차단, 하루 5회)', async () => {
+  const x = X._auth();
+  const w = await getW(X);
+  // 하루 한도 초과 주장
+  await sleep(1100);
+  X.beginPlay('sagol'); await sleep(5600);
+  const pid = (await raw('GET', `/sessions/${x.uid}`, x.idToken)).body.fields.playId.stringValue;
+  assert.equal((await walletWrite(x, { ...w, coins: w.coins + 10, earned: w.earned + 10, day: kday(), dayPlay: 210, dayAd: 0 }, pid + '_play', { type: 'play', amount: 10, playId: pid, ramen: 'sagol' })).status, 403);
+  // 보상 금액 조작
+  assert.equal((await walletWrite(x, { ...w, coins: w.coins + 1000, earned: w.earned + 1000, day: kday(), dayPlay: 1000, dayAd: 0 }, pid + '_play', { type: 'play', amount: 1000, playId: pid, ramen: 'sagol' })).status, 403);
+  // 광고: 설정 전에는 불가
+  const r0 = await X.claimAdReward();
+  assert.equal(r0.ok, false);
+  // 관리자가 콘솔에서 켬 (에뮬레이터 관리자 권한)
+  await fetch(`http://127.0.0.1:8080/v1/${DB}/config/economy`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' }, body: JSON.stringify({ fields: { adsEnabled: B(true) } }) });
+  const before = X.coins();
+  for (let i = 0; i < 5; i++) assert.equal((await X.claimAdReward()).ok, true, 'ad ' + i);
+  assert.equal(X.coins(), before + 250);
+  assert.equal(X.adsLeft(), 0);
+  // 6번째: 기기 한도 + 서버 한도 모두 차단
+  assert.equal((await X.claimAdReward()).ok, false);
+  const w2 = await getW(X);
+  assert.equal((await walletWrite(x, { ...w2, coins: w2.coins + 50, earned: w2.earned + 50, dayAd: 6 }, 'ad_hack000001', { type: 'ad', amount: 50 })).status, 403);
+  assert.equal((await getW(X)).coins, before + 250);
+});
+
+await t('같은 판 같은 아이템 중복 터치·재요청 시 한 번만 차감', async () => {
+  await sleep(1100);
+  X.beginPlay('basic'); await sleep(1300);
+  const before = X.coins();
+  same(await X.buyItem('shield'), { ok: true });
+  const after = X.coins();
+  assert.equal(after, before - 150);
+  // 같은 판 같은 아이템 재요청(중복 터치/재전송) → 서버 잔액 그대로
+  await X.buyItem('shield'); // 잔액이 남아 있어도 같은 판 같은 아이템은 두 번 차감되지 않음
+  assert.equal((await getW(X)).coins, after);
+  const h = await X.history();
+  assert.equal(h.filter(x => x.type === 'buy' && x.item === 'shield').length, 1);
 });
 
 console.log(`\n${pass}개 테스트 통과`);

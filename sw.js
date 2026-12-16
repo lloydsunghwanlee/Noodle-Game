@@ -1,9 +1,9 @@
 /* 오프라인 플레이용 서비스 워커 */
-const VERSION = 'noodle-v3';
+const VERSION = 'noodle-v4';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './vendor/three.min.js',
-  './js/config.js', './js/ramen.js', './js/firebase-config.js', './js/online.js', './js/fx.js', './js/models.js', './js/noodle.js', './js/stage.js', './js/game.js', './js/main.js',
+  './js/config.js', './js/ramen.js', './js/firebase-config.js', './js/online.js', './js/ads-config.js', './js/ads.js', './js/fx.js', './js/models.js', './js/noodle.js', './js/stage.js', './js/game.js', './js/main.js',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
 ];
 self.addEventListener('install', e => {

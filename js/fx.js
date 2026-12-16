@@ -116,6 +116,26 @@
         o.connect(g); g.connect(this.master); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.35);
       });
     },
+    // 아이템 사용 (짧고 밝은 두 음)
+    item() {
+      if (!this.ctx) return;
+      const c = this.ctx, t = c.currentTime;
+      [880, 1175].forEach((f, i) => {
+        const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+        const g = c.createGain(); this._env(g, t + i * 0.07, 0.006, 0.14, 0.16);
+        o.connect(g); g.connect(this.master); o.start(t + i * 0.07); o.stop(t + i * 0.07 + 0.26);
+      });
+    },
+    // 코인 획득
+    coin() {
+      if (!this.ctx) return;
+      const c = this.ctx, t = c.currentTime;
+      [1319, 1760].forEach((f, i) => {
+        const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+        const g = c.createGain(); this._env(g, t + i * 0.06, 0.004, 0.12, 0.14);
+        o.connect(g); g.connect(this.master); o.start(t + i * 0.06); o.stop(t + i * 0.06 + 0.22);
+      });
+    },
     // 시간 종료
     timeup() {
       if (!this.ctx) return;

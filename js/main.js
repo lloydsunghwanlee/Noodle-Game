@@ -25,6 +25,12 @@
   const game = new NG.Game(stage, $('#touch'), {
     onScore(cm) { $('#score').textContent = (Math.floor(cm * 10) / 10).toFixed(1); },
     onTime(remain) {
+      // 시간 추가: 숫자가 자연스럽게 10초 올라가도록 잠깐 이전 값에서 따라 올라감
+      if (timeTween) {
+        const k = Math.min(1, (performance.now() - timeTween.t0) / 650);
+        remain -= timeTween.add * (1 - (1 - Math.pow(1 - k, 3)));
+        if (k >= 1) timeTween = null;
+      }
       const s = Math.ceil(remain - 1e-6);
       const txt = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
       const el = $('#timer');
@@ -32,16 +38,35 @@
       el.classList.toggle('low', remain <= 5);
     },
     onEnd(res) {
+      closeModal('m-revive');
       showResult(res);
-      // 온라인 랭킹: 서버 기록보다 높을 때만 등록 (결과 화면과 무관하게 뒤에서 처리)
-      ON.finishPlay(res.ramen.id, res.cm, res.durationMs).then(r => { if (r.submitted) rankCache = {}; });
+      // 게임 완료 보상 + 온라인 랭킹(서버 기록보다 높을 때만 등록, 사용 아이템 함께 저장) — 결과 화면과 무관하게 뒤에서 처리
+      const shownAt = resultSeq;
+      ON.finishPlay(res.ramen.id, res.cm, res.durationMs, { items: res.items, reward: true }).then(r => {
+        if (r.submitted) rankCache = {};
+        if (r.reward > 0 && current === 'result' && shownAt === resultSeq) {
+          $('#res-coin-n').textContent = r.reward;
+          $('#res-coin').classList.add('show');
+          NG.Sound.coin();
+        }
+      });
     },
+    onItems() { renderItems(); },
+    onShield(sec, started) {
+      $('#shield-sec').textContent = sec.toFixed(1);
+      $('#shield-badge').classList.toggle('on', sec > 0);
+      if (started) { pop('#inv-pop'); }
+    },
+    // 면발이 끊겼을 때 부활 팝업을 띄울지 (지갑 정보가 있어야 함)
+    canRevive() { return current === 'play' && !!ON.wallet; },
+    onDown(info) { openRevive(info); },
   });
   NG.game = game;
 
   function show(name) {
     if (current === name) return;
     current = name;
+    if (name !== 'select') closeModal('m-coins');
     for (const k in screens) screens[k].classList.toggle('on', k === name);
     canvas.classList.toggle('hide', name === 'select' || name === 'rank');
     if (name === 'onboard' || name === 'play' || name === 'result' || name === 'nick') stage.setMode(name);
@@ -195,6 +220,11 @@
     if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
   const loadingHTML = '<div class="rk-state"><div class="rk-dots"><i></i><i></i><i></i></div>랭킹을 불러오는 중…</div>';
+  // 아이템을 사용한 기록 옆 작은 표시
+  const ITEM_IC = { time: 'ic-clock', shield: 'ic-star', revive: 'ic-heart' };
+  const ITEM_NM = { time: '시간 추가', shield: '무적 면발', revive: '부활' };
+  const itemMarks = items => (items && items.length)
+    ? `<span class="rk-items" aria-label="사용 아이템: ${items.map(i => ITEM_NM[i]).join(', ')}">${items.filter(i => ITEM_IC[i]).map(i => `<svg><use href="#${ITEM_IC[i]}"/></svg>`).join('')}</span>` : '';
   function renderList(data) {
     const box = $('#rk-list');
     if (data === 'loading') { box.innerHTML = loadingHTML; return; }
@@ -206,7 +236,7 @@
     const me = ON.uid;
     box.innerHTML = data.top.map(x => `<div class="rk-row${x.rank <= 3 ? ' top' : ''}${x.uid === me ? ' me' : ''}">
       <span class="rk-rank">${x.rank <= 3 ? medal(x.rank) : x.rank}</span>
-      <span class="rk-name">${esc(x.nickname)}</span>
+      <span class="rk-name">${esc(x.nickname)}</span>${itemMarks(x.items)}
       <span class="rk-cm">${x.cm.toFixed(1)}<small> cm</small></span></div>`).join('');
     box.scrollTop = 0;
   }
@@ -278,21 +308,214 @@
   }
   function openSelect() {
     game.cancel();
+    closeModal('m-revive');
     renderCards();
     show('select');
+    loadCoins();
   }
 
   // ---------- 플레이 ----------
   function startGame() {
     fadeTo(() => {
-      game.start(selected);
+      closeModal('m-revive');
+      itemBusy = {};
+      timeTween = null;
+      $('#shield-badge').classList.remove('on');
       ON.beginPlay(selected.id);
+      game.start(selected);
       show('play');
+      placePlay();
     });
   }
 
+  // ---------- 코인 ----------
+  let shownCoins = null, coinAnim = 0;
+  function paintCoins(v) { document.querySelectorAll('[data-coins]').forEach(el => { el.textContent = v === null ? '–' : v.toLocaleString('ko-KR'); }); }
+  function renderCoins() {
+    const v = ON.coins();
+    if (v === shownCoins) return;
+    const from = shownCoins;
+    shownCoins = v;
+    cancelAnimationFrame(coinAnim);
+    if (from === null || v === null) { paintCoins(v); renderItems(); return; }
+    // 숫자가 부드럽게 바뀌는 애니메이션
+    document.querySelectorAll('[data-coins]').forEach(el => { el.classList.remove('up', 'down'); void el.offsetWidth; el.classList.add(v > from ? 'up' : 'down'); });
+    const t0 = performance.now();
+    const step = now => {
+      const k = Math.min(1, (now - t0) / 450);
+      paintCoins(Math.round(from + (v - from) * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) coinAnim = requestAnimationFrame(step);
+    };
+    coinAnim = requestAnimationFrame(step);
+    renderItems();
+  }
+  ON.onWallet(renderCoins);
+  function loadCoins() {
+    return ON.loadWallet().then(r => {
+      renderCoins();
+      if (r.ok && r.welcomed) setTimeout(() => toast('🎁 환영 선물 100코인을 받았어요!', 2600), 500);
+      return r;
+    });
+  }
+
+  let toastT = 0;
+  function toast(msg, ms) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => el.classList.remove('on'), ms || 1500);
+  }
+  function pop(sel) { const el = $(sel); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
+  function openModal(id) { $('#' + id).classList.add('on'); }
+  function closeModal(id) { $('#' + id).classList.remove('on'); }
+
+  // ---------- 아이템 ----------
+  const ITEMS = NG.CONFIG.economy.items;
+  let itemBusy = {}, timeTween = null;
+  function renderItems() {
+    const coins = ON.coins();
+    document.querySelectorAll('#ibar .item').forEach(b => {
+      const id = b.dataset.item, used = game.used && game.used[id];
+      const locked = id === 'revive' && !used && game.state !== 'down';
+      b.classList.toggle('used', !!used);
+      b.classList.toggle('busy', !!itemBusy[id]);
+      b.classList.toggle('locked', locked);
+      b.classList.toggle('poor', !used && !locked && (coins === null || coins < ITEMS[id].price));
+      b.classList.toggle('on', id === 'shield' && game.shieldT > 0);
+      b.setAttribute('aria-disabled', used || locked ? 'true' : 'false');
+    });
+    const rv = $('.rv-go');
+    if (rv) { rv.classList.toggle('poor', coins === null || coins < ITEMS.revive.price); rv.classList.toggle('busy', !!itemBusy.revive); }
+  }
+  function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+
+  async function useItem(id, btn) {
+    if (current !== 'play' || itemBusy[id]) return;
+    if (game.used[id]) { toast('이번 판에서 이미 사용했어요'); return; }
+    if (id === 'revive') { toast('면발이 끊어지면 쓸 수 있어요'); return; }
+    if (!game.canUse(id)) return;
+    // 드래그 중에는 구매하지 않음 (실수 방지)
+    if (game.pointerId !== null) return;
+    const coins = ON.coins();
+    if (coins === null) { toast('코인 정보를 불러오는 중이에요'); loadCoins(); return; }
+    if (coins < ITEMS[id].price) { shake(btn); toast('코인이 부족해요!'); return; }
+    const gen = game.gen;
+    itemBusy[id] = true;
+    game.setPending(id, true);
+    renderItems();
+    const r = await ON.buyItem(id);
+    itemBusy[id] = false;
+    if (gen !== game.gen) { renderItems(); return; } // 그 사이 다른 판이 시작됨
+    if (r.ok) {
+      game.apply(id);
+      NG.Sound.item();
+      if (id === 'time') {
+        timeTween = { t0: performance.now(), add: ITEMS.time.addSec };
+        pop('#time-plus');
+        const tm = $('#timer'); tm.classList.remove('bump'); void tm.offsetWidth; tm.classList.add('bump');
+      }
+    } else {
+      game.setPending(id, false);
+      if (r.reason === 'coins') { shake(btn); toast('코인이 부족해요!'); }
+      else toast('연결이 불안정해요. 코인은 그대로예요');
+    }
+    renderItems();
+  }
+  const ibar = $('#ibar');
+  // 아이템 칸을 누를 때 면발(드래그 영역)로 터치가 전달되지 않게
+  ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove'].forEach(ev => ibar.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
+  ibar.addEventListener('click', e => {
+    const b = e.target.closest('.item');
+    if (!b) return;
+    NG.Sound.unlock();
+    useItem(b.dataset.item, b);
+  });
+
+  // 플레이 화면: 라면이 아이템 칸을 넘지 않도록 3D 구도의 아래 경계를 맞춤
+  function placePlay() {
+    const app = $('#app').getBoundingClientRect(), r = ibar.getBoundingClientRect();
+    if (!app.height || !r.height) return;
+    stage.playBottom = (r.top - app.top - 6) / app.height;
+  }
+
+  // ---------- 부활 ----------
+  function openRevive(info) {
+    $('#rv-cm').textContent = info.cm.toFixed(1);
+    $('#rv-msg').textContent = ''; $('#rv-msg').classList.remove('warn');
+    renderItems();
+    openModal('m-revive');
+  }
+  async function doRevive() {
+    if (game.state !== 'down' || itemBusy.revive) return;
+    const msg = $('#rv-msg');
+    const coins = ON.coins();
+    if (coins === null || coins < ITEMS.revive.price) {
+      msg.textContent = '코인이 부족해요!'; msg.classList.add('warn'); shake($('.rv-go'));
+      return;
+    }
+    itemBusy.revive = true; renderItems();
+    msg.textContent = '부활 준비 중…'; msg.classList.remove('warn');
+    const gen = game.gen;
+    const r = await ON.buyItem('revive');
+    itemBusy.revive = false;
+    if (gen !== game.gen || game.state !== 'down') { renderItems(); return; }
+    if (r.ok) {
+      closeModal('m-revive');
+      game.revive();
+      NG.Sound.record();
+      toast('❤️ 부활! 5초 더!', 1300);
+    } else {
+      msg.textContent = r.reason === 'coins' ? '코인이 부족해요!' : '연결이 불안정해요. 다시 눌러 주세요 (코인은 그대로예요)';
+      msg.classList.add('warn');
+    }
+    renderItems();
+  }
+
+  // ---------- 코인 충전 (라면 선택 화면) ----------
+  function renderCharge(msg, warn) {
+    const btn = $('#ad-btn'), m = $('#ad-msg');
+    const left = ON.adsLeft();
+    if (!NG.Ads.available) {
+      btn.disabled = true; btn.textContent = '광고 보고 50코인 받기';
+      m.textContent = msg || '광고 보상은 준비 중이에요. 조금만 기다려 주세요!';
+    } else if (left <= 0) {
+      btn.disabled = true; btn.textContent = '오늘은 모두 받았어요';
+      m.textContent = msg || '광고 보상은 내일 다시 받을 수 있어요';
+    } else {
+      btn.disabled = !!adBusy; btn.textContent = adBusy ? '광고를 불러오는 중…' : '광고 보고 50코인 받기';
+      m.textContent = msg || `오늘 ${left}번 더 받을 수 있어요`;
+    }
+    m.classList.toggle('warn', !!warn);
+  }
+  let adBusy = false;
+  function openCharge() {
+    if (current !== 'select') return;
+    NG.Ads.preload();
+    renderCharge();
+    openModal('m-coins');
+    loadCoins().then(() => renderCharge());
+  }
+  async function watchAd() {
+    if (adBusy || !NG.Ads.available || ON.adsLeft() <= 0) return;
+    adBusy = true; renderCharge();
+    const res = await NG.Ads.showRewarded();
+    if (res === 'rewarded') {
+      const r = await ON.claimAdReward();
+      adBusy = false;
+      if (r.ok) { NG.Sound.coin(); renderCharge('+50코인을 받았어요!'); }
+      else renderCharge(r.reason === 'cap' ? '오늘 받을 수 있는 횟수를 다 썼어요' : '코인 지급에 실패했어요. 잠시 후 다시 시도해 주세요', true);
+    } else {
+      adBusy = false;
+      renderCharge(res === 'dismissed' ? '광고를 끝까지 봐야 코인을 받을 수 있어요' : '지금은 볼 수 있는 광고가 없어요', true);
+    }
+  }
+
   // ---------- 결과 ----------
+  let resultSeq = 0;
   function showResult(r) {
+    resultSeq++;
+    $('#res-coin').classList.remove('show');
     $('#res-title').textContent = r.reason === 'snap' ? '면발이 끊어졌어요!' : '시간 종료!';
     $('#res-cm').textContent = r.cm.toFixed(1);
     $('#res-name').textContent = r.ramen.name;
@@ -323,6 +546,11 @@
     else if (act === 'nick-edit') openNick('edit');
     else if (act === 'nick-back') { if (nickMode === 'edit') openRank(rankRamen); }
     else if (act === 'nick-go') submitNick();
+    else if (act === 'coins') openCharge();
+    else if (act === 'coins-close') closeModal('m-coins');
+    else if (act === 'ad') watchAd();
+    else if (act === 'revive') doRevive();
+    else if (act === 'revive-no') { closeModal('m-revive'); game.giveUp(); }
   });
 
   // ---------- 루프 ----------
@@ -353,7 +581,7 @@
   });
   window.addEventListener('pagehide', () => game.pauseForBackground());
 
-  const onResize = () => { stage.resize(); if (current === 'nick') placeNickArt(); };
+  const onResize = () => { stage.resize(); if (current === 'nick') placeNickArt(); placePlay(); };
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', () => setTimeout(onResize, 200));
   // 더블탭/핀치 확대 방지

@@ -54,7 +54,8 @@ npx cap add ios && npx cap open ios           # macOS + Xcode에서 실행/배�
 | `js/game.js` | 드래그 입력, 길이 계산, 긴장도, 제한 시간, 종료 판정 |
 | `js/fx.js` | 효과음(Web Audio 합성), 진동, 최고 기록 저장(localStorage) |
 | `js/main.js` | 화면 흐름(온보딩 → 닉네임 → 선택 → 플레이 → 결과, 전체 랭킹), 백그라운드 처리 |
-| `js/online.js` | 익명 로그인, 닉네임 등록·변경, 기록 등록, 랭킹 조회 (Firebase REST API) |
+| `js/online.js` | 익명 로그인, 닉네임 등록·변경, 기록 등록, 랭킹 조회, **코인 지갑·아이템 구매** (Firebase REST API) |
+| `js/ads-config.js`, `js/ads.js` | **보상형 광고 연결 설정**과 광고 서비스 연결 부분 (현재 미연결) |
 | `js/firebase-config.js` | **온라인 랭킹 서버 연결 정보** (Firebase 웹 앱 설정값) |
 | `firestore.rules` | **데이터베이스 보안 규칙** (권한·닉네임·기록 검증) |
 | `firebase.json`, `tests/` | 로컬 에뮬레이터 설정, 자동 테스트 |
@@ -104,12 +105,63 @@ SDK 없이 REST API로 호출하므로 추가 라이브러리가 없습니다. �
 | `users` | uid | `nickname`, `nicknameKey`(소문자), `createdAt`(가입), `lastPlayedAt`(마지막 플레이) | 본인만 |
 | `nicknames` | 소문자 닉네임 | `uid` | 누구나 확인, 본인만 등록·반납 (중복 방지) |
 | `sessions` | uid | `ramen`, `playId`, `startedAt`(서버 시각), `used` | 본인만 (기록 검증용) |
-| `leaderboards/{라면}/entries` | uid | `uid`, `ramen`, `nickname`, `bestMm`(0.1cm 단위), `achievedAt`(서버 시각), `playId`, `durationMs` | 누구나 읽기, 본인만 쓰기 |
+| `leaderboards/{라면}/entries` | uid | `uid`, `ramen`, `nickname`, `bestMm`(0.1cm 단위), `achievedAt`(서버 시각), `playId`, `durationMs`, `items`(그 판에서 쓴 아이템) | 누구나 읽기, 본인만 쓰기 |
+| `leaderboards/{라면}/pure` | uid | entries 와 같음 (`items`는 항상 빈 목록) — **아이템을 쓰지 않은 판의 최고 기록** | 누구나 읽기, 본인만 쓰기 |
+| `wallets` | uid | `coins`(보유), `earned`(누적 획득), `spent`(누적 사용), `lastTx`, `day`·`dayPlay`·`dayAd`(하루 한도), `createdAt`, `updatedAt` | 본인만 |
+| `wallets/{uid}/tx` | 거래 id | `type`(welcome·play·ad·buy), `item`, `amount`, `playId`, `ramen`, `at`(서버 시각) | 본인만 읽기, 만들기만 가능(수정·삭제 불가) |
+| `config` | `economy` | `adsEnabled`(boolean) — 광고 코인 지급 허용 | 누구나 읽기, 콘솔에서만 수정 |
 
 - 라면 id: `basic`(기본), `sagol`(사골), `spicy`(매운), `jjajang`(짜장), `bulldak`(매운 볶음면)
 - 한 사용자는 라면마다 문서 1개뿐이라 중복 등록이 구조적으로 불가능합니다.
 - 정렬: `bestMm` 내림차순, 같으면 `achievedAt`이 빠른 사람이 위. 내 순위 = (나보다 높은 기록 수) + (같은 기록 중 먼저 달성한 수) + 1.
 - 단일 필드 쿼리만 사용하므로 **복합 색인을 따로 만들 필요가 없습니다.**
+
+## 코인 · 아이템
+게임 화면 오른쪽 위에 보유 코인, 아래쪽에 아이템 3개가 있습니다. 가격·효과는 `js/config.js`의 `economy`에 있고, **서버 규칙(`firestore.rules` 위쪽 `price`, `WELCOME` 등)에도 같은 값이 있어 둘 다 고쳐야** 실제로 적용됩니다.
+
+| 아이템 | 가격 | 효과 | 제한 |
+|---|---|---|---|
+| ⏰ 시간 추가 | 100 | 남은 시간 +10초 (30초 → 최대 40초) | 한 판 1회, 시간이 끝나기 전에만 |
+| ⭐ 무적 면발 | 150 | 3초 동안 끊어지지 않음. 길이는 정상 증가, 타이머는 계속 흐름. 끝날 때 긴장도를 안전 수준(12)으로 낮춤 | 한 판 1회 |
+| ❤️ 부활 | 200 | 끊어진 뒤 팝업에서 선택. 길이 유지, 새 5초 | 한 판 1회, 끊어졌을 때만 (시간 종료 시 불가) |
+
+- 하단 부활 칸은 미리 보기만 되고, 끊어진 순간 팝업에서만 구매합니다(미리 결제 없음).
+- 무적 중 긴장도는 '주의' 단계(55)까지만 올라가 살짝 떨리기만 합니다. 효과: 면발이 조금 밝아짐, 작은 별 6개, 젓가락 끝 오렌지 빛, "무적!" 글자, "⭐ 무적 2.4초" 표시.
+- 아이템 칸을 누를 때 면발 드래그로 전달되지 않고, 드래그 중(손가락이 면발을 잡고 있는 동안)에는 구매되지 않습니다.
+- 구매 요청 중에는 카드에 작은 로딩 표시가 나오고 게임은 멈추지 않습니다. 그 사이 시간이 다 돼도 결과를 기다렸다가 처리하고(시간 추가), 그 사이 면발이 끊어지지 않게 붙잡아 둡니다(무적). 그래서 결제됐는데 효과를 못 받는 경우가 없습니다.
+
+### 코인 얻기
+| 방법 | 코인 | 조건 |
+|---|---|---|
+| 환영 선물 | 100 | 닉네임을 정한 계정당 1회. 업데이트 전부터 쓰던 사용자도 업데이트 후 첫 접속 때 1회 |
+| 게임 완료 | 10 | 끊김 또는 시간 종료로 정상 종료된 판, 판 시작 후 5초 이상. 하루 200코인(20판)까지 |
+| 광고 시청 | 50 | 보상형 광고를 끝까지 봤을 때만. 하루 5회. **광고 서비스 연결 후 동작(아래)** |
+
+새로고침·앱 종료로 끝낸 판은 '완료'가 아니므로 보상이 없고, 같은 판으로 두 번 받을 수 없습니다(거래 id = 판 id).
+
+### 코인이 안전하게 처리되는 방식
+Spark(무료) 요금제라 별도 서버 코드 없이 **Firestore 보안 규칙이 서버 역할**을 합니다.
+1. 코인이 바뀌는 모든 요청은 `wallets/{uid}` 변경과 새 거래 기록 `wallets/{uid}/tx/{거래 id}` 생성을 **한 번에(원자적으로)** 보냅니다. 둘 중 하나라도 거부되면 둘 다 반영되지 않습니다.
+2. 규칙이 서버에 저장된 실제 잔액을 기준으로 확인: 차감액 = 가격, 잔액 ≥ 0, 누적 값 일치, 거래 기록은 새로 만드는 것이어야 함, 본인 지갑만.
+3. 아이템 거래 id는 `{판 id}_{아이템}`이라 **같은 판에서 같은 아이템은 두 번 결제될 수 없습니다.** 네트워크가 끊겨 결과를 모르면, 거래 기록이 생겼는지 먼저 확인하고 없을 때만 다시 보냅니다 → 중복 차감 없음, 실패 시 코인 그대로.
+4. 아이템은 지금 진행 중인(기록 등록 전) 판에서만 살 수 있고, 랭킹 기록의 `items`는 실제 구매 기록과 정확히 일치해야 등록됩니다. 시간 추가를 산 판만 40초, 부활을 산 판만 +5초 기록이 허용됩니다.
+5. 환영 선물은 지갑을 처음 만들 때만(계정당 1회) 가능합니다.
+6. 한계: 브라우저 게임이라 "광고를 끝까지 봤다"는 신호는 기기가 보냅니다. 그래서 광고 코인은 하루 5회로 제한하고, 운영자가 `config/economy.adsEnabled`를 켜기 전에는 아예 지급되지 않습니다. 더 강하게 하려면 앱으로 감싼 뒤 AdMob의 **서버 측 확인(SSV)** + Cloud Functions(Blaze 요금제)로 지급하는 방식이 다음 단계입니다.
+
+### 아이템 미사용 랭킹 (추후)
+아이템을 하나도 안 쓴 판의 최고 기록은 `leaderboards/{라면}/pure/{uid}`에 따로 쌓이고 있습니다. 화면만 추가하면 됩니다: `js/online.js`의 `top10`/`myRank`에서 컬렉션 이름 `entries`를 `pure`로 바꾼 버전을 만들어 랭킹 탭에 연결하세요. (업데이트 전 기록은 모두 아이템 없이 세운 기록이지만, 서버 검증 정보가 없어 `pure`로 옮기지 않았습니다. 업데이트 후 플레이부터 쌓입니다.)
+
+### 보상형 광고 연결
+게임 중에는 광고가 절대 나오지 않고, 라면 선택 화면의 코인 표시 → **코인 충전** 팝업에서 사용자가 직접 누를 때만 재생됩니다. 지금은 연결된 광고 서비스가 없어 버튼이 "준비 중"으로 표시되며, **가짜 광고는 재생하지 않습니다.**
+
+웹(GitHub Pages)에서 쓸 수 있는 선택지:
+1. **Google H5 게임 광고 (AdSense Ad Placement API)** — HTML5 게임용 보상형 광고. 코드 연결은 이미 `js/ads.js`에 있습니다.
+   1. AdSense 가입·사이트(`lloydsunghwanlee.github.io`) 등록 후 [H5 게임 광고](https://www.google.com/adsense/start/h5-games-ads/) 사용 신청 (승인 필요, 개인정보처리방침 페이지 필요)
+   2. `js/ads-config.js`에서 `provider: 'h5'`, `client: 'ca-pub-…'` 입력. 승인 전에는 `testMode: true`로 테스트 광고 확인 (수익 없음), 승인 후 `false`
+   3. Firebase 콘솔 → Firestore → **컬렉션 시작** `config` → 문서 ID `economy` → 필드 `adsEnabled` (boolean) `true`
+   4. `sw.js` VERSION 올리고 main에 push
+2. **Google Ad Manager 웹 보상형 광고 (GPT `rewardedSlotGranted`)** — Ad Manager 계정이 있을 때. `js/ads.js`의 `providers`에 같은 모양(`ready`, `load`, `show` → 'rewarded' | 'dismissed' | 'unavailable')으로 추가하면 됩니다.
+3. **앱으로 감싼 뒤 AdMob 보상형 광고** — Capacitor로 Android/iOS 앱을 만들 때 가장 일반적. 서버 측 확인(SSV)을 쓰려면 Cloud Functions(Blaze)가 필요합니다.
 
 ### 기록 등록과 부정행위 방지
 1. 판을 시작하면 `sessions/{uid}`에 **서버 시각**(`startedAt`)과 이번 판 ID를 남깁니다. 1초 안에 다시 시작하면 거부됩니다.
@@ -149,15 +201,16 @@ SDK 없이 REST API로 호출하므로 추가 라이브러리가 없습니다. �
 - 서버 코드가 없으므로 **비밀 환경변수는 없습니다.** `apiKey`와 `projectId`는 공개용 식별값이라 저장소에 커밋해도 됩니다(데이터 보호는 보안 규칙이 담당).
 - 권장(선택): Google Cloud 콘솔 → API 및 서비스 → 사용자 인증 정보 → 해당 API 키 → **애플리케이션 제한: HTTP 리퍼러** `https://lloydsunghwanlee.github.io/*` (로컬 테스트용 `http://localhost:*/*`), **API 제한**: Identity Toolkit API, Token Service API, Cloud Firestore API
 - 권장(선택): Firebase **App Check** 사용 설정, 예산 알림 설정
-- 무료 한도(Spark): 하루 읽기 5만, 쓰기 2만. 랭킹 화면 한 번에 약 12~15회 읽기, 한 판에 1~2회 쓰기입니다.
+- 무료 한도(Spark): 하루 읽기 5만, 쓰기 2만. 랭킹 화면 한 번에 약 12~15회 읽기, 한 판에 쓰기 2~5회(시작·보상·기록, 아이템 1개당 2회)입니다.
 - 관리: Firebase 콘솔의 Firestore 데이터 탭에서 부적절한 닉네임이나 기록 문서를 직접 삭제할 수 있습니다(콘솔 관리자는 규칙의 제한을 받지 않음). 닉네임을 지울 때는 `users`, `nicknames`, 그 사용자의 `entries` 문서를 함께 정리하세요.
 
 ### 테스트 (Firebase 에뮬레이터, Java 필요)
 ```bash
 npm i -D firebase-tools
 npx firebase emulators:start --only auth,firestore --project demo-noodle   # 터미널 1
-node tests/online.test.mjs        # 서버 규칙·흐름 18개 (터미널 2)
+node tests/online.test.mjs        # 서버 규칙·흐름 29개 (랭킹 18 + 코인·아이템 11) (터미널 2)
 python3 -m http.server 5173       # 터미널 3
 node tests/e2e.mjs                # 휴대폰 화면 2개 브라우저 교차 확인 (Playwright), 스크린샷: tests/shots/
+node tests/e2e-items.mjs          # 코인·아이템 화면 검수 20항목 (스크린샷: tests/shots/items-*.png)
 ```
 게임 주소 뒤에 `?emu=1`을 붙이면(`localhost`에서만) 실제 서버 대신 에뮬레이터에 연결됩니다.

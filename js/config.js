@@ -58,6 +58,24 @@ NG.CONFIG = {
     snapPattern: [70],     // 끊김 진동
   },
 
+  // 코인·아이템 (가격·보상은 firestore.rules 의 같은 이름 값과 함께 바꿔야 서버에서도 적용됩니다)
+  economy: {
+    items: {
+      time:   { price: 100, addSec: 10 },   // 시간 추가: 남은 시간 +10초 (한 판 1회)
+      shield: { price: 150, sec: 3 },       // 무적 면발: 3초 동안 끊어지지 않음 (한 판 1회)
+      revive: { price: 200, sec: 5 },       // 부활: 끊어진 뒤 기록 유지, 새 5초 (한 판 1회)
+    },
+    welcome: 100,        // 닉네임 설정(또는 업데이트 후 첫 접속) 시 1회
+    playReward: 10,      // 게임을 끝까지 마치면 (판 시작 후 5초 이상)
+    playMinMs: 5000,
+    playDailyCap: 200,   // 하루 게임 보상 한도
+    adReward: 50,        // 보상형 광고 1회
+    adDailyCap: 5,       // 하루 광고 보상 횟수
+    shieldTensionCap: 55,   // 무적 중 긴장도 상한(주의 단계까지만 떨림)
+    shieldEndTension: 12,   // 무적이 끝날 때 긴장도를 이 값 이하로 낮춤
+    reviveReconnectMs: 900, // 부활 시 면발이 다시 이어지는 연출 시간
+  },
+
   // 결과 화면으로 넘어가기 전 연출 시간(ms)
   snapToResultDelay: 1500,
   timeUpToResultDelay: 1000,
