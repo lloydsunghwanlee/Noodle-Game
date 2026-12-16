@@ -11,6 +11,6 @@
 window.NG = window.NG || {};
 
 NG.FIREBASE = {
-  apiKey: '',
-  projectId: '',
+  apiKey: 'AIzaSyCvXfoVJTGfV7jxGyXaXZ8-m8_SWnzY4rU',
+  projectId: 'gamekramen',
 };
