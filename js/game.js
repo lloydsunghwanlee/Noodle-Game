@@ -185,7 +185,7 @@
       setTimeout(() => {
         if (gen !== this.gen) return;        // 그 사이 재시작된 경우 무시
         this.state = 'ended';
-        this.hooks.onEnd({ reason, cm, best, isRecord, ramen: this.ramen });
+        this.hooks.onEnd({ reason, cm, best, isRecord, ramen: this.ramen, durationMs: Math.round(Math.min(this.elapsed, C.timeLimit) * 1000) });
       }, reason === 'snap' ? C.snapToResultDelay : C.timeUpToResultDelay);
     }
 

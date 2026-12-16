@@ -1,2 +1,5 @@
 node_modules/
 dist/artifact.html
+tests/shots/
+firebase-debug.log
+firestore-debug.log

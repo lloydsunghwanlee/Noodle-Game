@@ -49,13 +49,55 @@
         <svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" /></svg>
       </button>
       <h2 class="bar-title">라면 선택</h2>
-      <span class="icon-spacer"></span>
+      <button class="icon-btn" data-act="rank" aria-label="전체 랭킹">
+        <svg viewBox="0 0 24 24"><path d="M7.5 4.5h9v4.2a4.5 4.5 0 0 1-9 0z M7.5 6.2H4.8v1.1a3 3 0 0 0 3.1 3 M16.5 6.2h2.7v1.1a3 3 0 0 1-3.1 3 M12 13.2v3.6 M8.6 19.6h6.8 M9.8 19.6c0-1.6.9-2.8 2.2-2.8s2.2 1.2 2.2 2.8" /></svg>
+      </button>
     </div>
     <p class="sub">도전할 라면을 골라보세요!</p>
     <div class="cards" id="cards"></div>
     <div class="bottom">
       <button class="btn primary" data-act="start">시작하기</button>
     </div>
+  </section>
+
+  <!-- 닉네임 설정 -->
+  <section class="screen" id="s-nick" aria-label="닉네임 설정">
+    <div class="topbar">
+      <button class="icon-btn" data-act="nick-back" id="nk-back" aria-label="뒤로가기">
+        <svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" /></svg>
+      </button>
+      <span></span>
+      <span class="icon-spacer"></span>
+    </div>
+    <div class="nk-head">
+      <h1 class="nk-title" id="nk-title">닉네임을 정해주세요!</h1>
+      <p class="nk-sub">어떤 이름으로 기록을 남길까요?</p>
+    </div>
+    <div class="nk-art" id="nk-art" aria-hidden="true"></div>
+    <form class="nk-form" id="nk-form" autocomplete="off" novalidate>
+      <input class="nk-input" id="nk-input" type="text" inputmode="text" placeholder="닉네임을 입력해주세요" maxlength="20"
+        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="nk-hint">
+      <p class="nk-hint" id="nk-hint" aria-live="polite">2~10글자로 입력해주세요.</p>
+    </form>
+    <p class="nk-note" id="nk-note"></p>
+    <div class="bottom">
+      <button class="btn primary" data-act="nick-go" id="nk-go" disabled>이 이름으로 시작하기</button>
+    </div>
+  </section>
+
+  <!-- 전체 랭킹 -->
+  <section class="screen" id="s-rank" aria-label="전체 랭킹">
+    <div class="topbar">
+      <button class="icon-btn" data-act="rank-back" aria-label="뒤로가기">
+        <svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" /></svg>
+      </button>
+      <h2 class="bar-title">전체 랭킹</h2>
+      <span class="icon-spacer"></span>
+    </div>
+    <p class="sub">면발 장인들은 얼마나 뽑았을까요?</p>
+    <div class="rk-tabs" id="rk-tabs" role="tablist" aria-label="라면 종류"></div>
+    <div class="rk-list" id="rk-list" aria-live="polite"></div>
+    <div class="rk-me" id="rk-me"></div>
   </section>
 
   <!-- SCREEN 03 게임 플레이 -->
@@ -95,6 +137,8 @@
 <script src="vendor/three.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/ramen.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/online.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/models.js"></script>
 <script src="js/noodle.js"></script>
